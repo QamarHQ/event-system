@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventsystem.controller.FavoritesController">
+    <top>
+        <Label text="Saved Events" styleClass="headline" padding="10" />
+    </top>
+    <center>
+        <ListView fx:id="favoritesListView" />
+    </center>
+    <bottom>
+        <HBox spacing="10" padding="10" alignment="CENTER_RIGHT">
+            <Button text="Remove" onAction="#onRemoveFavorite" />
+        </HBox>
+    </bottom>
+</BorderPane>
