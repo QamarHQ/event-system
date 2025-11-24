@@ -1,0 +1,83 @@
+package com.eventsystem.config;
+
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.util.Objects;
+
+/**
+ * Centralizes navigation between JavaFX scenes.
+ */
+public final class ViewNavigator {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ViewNavigator.class);
+    private static Stage primaryStage;
+
+    private ViewNavigator() {
+        // Utility class
+    }
+
+    public static void initialize(Stage stage) {
+        primaryStage = stage;
+        primaryStage.setTitle("Event Inventory Management System");
+        primaryStage.setResizable(true);
+    }
+
+    public static void navigateToLogin() {
+        navigate("/fxml/login.fxml", 480, 640);
+    }
+
+    public static void navigateToRegistration() {
+        navigate("/fxml/registration.fxml", 520, 700);
+    }
+
+    public static void navigateToCustomerDashboard() {
+        navigate("/fxml/customer_dashboard.fxml", 768, 1280);
+    }
+
+    public static void navigateToOrganizerDashboard() {
+        navigate("/fxml/organizer_dashboard.fxml", 820, 1280);
+    }
+
+    public static void navigateToEventForm() {
+        navigate("/fxml/event_form.fxml", 600, 900);
+    }
+
+    public static void navigateToAnalytics() {
+        navigate("/fxml/analytics.fxml", 720, 1280);
+    }
+
+    public static void navigateToMap() {
+        navigate("/fxml/map_view.fxml", 600, 900);
+    }
+
+    private static void navigate(String fxmlPath, int height, int width) {
+        Objects.requireNonNull(primaryStage, "Primary stage has not been initialized");
+        try {
+            FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(ViewNavigator.class.getResource(fxmlPath)));
+            loader.setControllerFactory(ViewNavigator::resolveController);
+            Parent root = loader.load();
+            Scene scene = new Scene(root, width, height);
+            scene.getStylesheets().add(Objects.requireNonNull(ViewNavigator.class.getResource("/styles/app.css")).toExternalForm());
+            primaryStage.setScene(scene);
+            primaryStage.show();
+        } catch (IOException ex) {
+            LOGGER.error("Unable to load view {}", fxmlPath, ex);
+        }
+    }
+
+    private static Object resolveController(Class<?> controllerClass) {
+        try {
+            Object controller = controllerClass.getDeclaredConstructor().newInstance();
+            ControllerInjector.injectDependencies(controller);
+            return controller;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Unable to instantiate controller " + controllerClass.getName(), e);
+        }
+    }
+}
