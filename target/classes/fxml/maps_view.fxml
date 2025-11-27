@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.WebView?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventsystem.controller.MapsController" styleClass="root">
+    
+    <top>
+        <ToolBar styleClass="toolbar">
+            <Button text="← Back" onAction="#handleBack" styleClass="secondary-button" />
+            <TextField fx:id="addressField" promptText="Enter event address" prefWidth="300" 
+                      styleClass="form-field" />
+            <Button text="Load Map" onAction="#handleLoadMap" styleClass="primary-button" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label text="Event Location" styleClass="toolbar-title" />
+        </ToolBar>
+    </top>
+    
+    <center>
+        <WebView fx:id="mapWebView" />
+    </center>
+    
+    <bottom>
+        <HBox spacing="15" alignment="CENTER" styleClass="bottom-bar">
+            <padding>
+                <Insets topRightBottomLeft="10" />
+            </padding>
+            <Button text="Get Directions" onAction="#handleGetDirections" styleClass="secondary-button" />
+            <Button text="Share Location" onAction="#handleShareLocation" styleClass="secondary-button" />
+        </HBox>
+    </bottom>
+</BorderPane>

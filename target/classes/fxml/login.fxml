@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventsystem.controller.LoginController">
+    <children>
+        <VBox spacing="12" AnchorPane.leftAnchor="40" AnchorPane.rightAnchor="40" AnchorPane.topAnchor="40" AnchorPane.bottomAnchor="40">
+            <Label text="Event Inventory Management" styleClass="headline" />
+            <TextField fx:id="emailField" promptText="Email" />
+            <PasswordField fx:id="passwordField" promptText="Password" />
+            <Label fx:id="errorLabel" styleClass="error" />
+            <HBox spacing="10">
+                <Button text="Login" onAction="#onLogin" />
+                <Button text="Register" onAction="#onRegisterLink" />
+            </HBox>
+        </VBox>
+    </children>
+</AnchorPane>

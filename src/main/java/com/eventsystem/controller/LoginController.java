@@ -1,72 +1,85 @@
 package com.eventsystem.controller;
 
-import com.eventsystem.config.ViewNavigator;
-import com.eventsystem.model.User;
-import com.eventsystem.service.AuthService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.TextField;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.stage.Stage;
 
-import java.sql.SQLException;
-import java.util.Optional;
+import java.io.IOException;
 
 /**
- * Handles login flow for both customers and organizers.
+ * Controller for login_view.fxml
+ * Handles user authentication and role-based navigation
  */
 public class LoginController {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(LoginController.class);
+    @FXML private TextField usernameField;
+    @FXML private PasswordField passwordField;
+    @FXML private Button loginButton;
+    @FXML private Hyperlink registerLink;
+    @FXML private Label errorLabel;
 
     @FXML
-    private TextField emailField;
-
-    @FXML
-    private PasswordField passwordField;
-
-    @FXML
-    private Label errorLabel;
-
-    private AuthService authService;
-
     public void initialize() {
-        LOGGER.debug("Login view initialized");
-    }
-
-    public void setAuthService(AuthService authService) {
-        this.authService = authService;
+        // Clear error label on initialization
+        errorLabel.setText("");
     }
 
     @FXML
-    public void onLogin(ActionEvent event) {
-        if (authService == null) {
-            errorLabel.setText("Authentication service unavailable");
+    public void handleLoginButtonAction(ActionEvent event) {
+        String username = usernameField.getText().trim();
+        String password = passwordField.getText();
+        
+        // Clear previous errors
+        errorLabel.setText("");
+        
+        // Basic validation
+        if (username.isEmpty() || password.isEmpty()) {
+            errorLabel.setText("Please enter both username and password");
             return;
         }
-        String email = emailField.getText();
-        String password = passwordField.getText();
+        
+        // TODO: Call AuthService.login(username, password)
+        // TODO: If login success:
+        //   - Get User object from service
+        //   - if user.getRole() == Role.ORGANIZER -> open organizer_main_view.fxml
+        //   - else if user.getRole() == Role.CUSTOMER -> open customer_main_view.fxml
+        // TODO: If failure, show message in errorLabel
+        
+        // TEMPORARY: Mock login for testing UI
         try {
-            Optional<User> user = authService.login(email, password);
-            if (user.isEmpty()) {
-                errorLabel.setText("Invalid credentials");
-                return;
+            if (username.equalsIgnoreCase("organizer")) {
+                navigateToView("organizer_main_view.fxml", "Organizer Dashboard");
+            } else {
+                navigateToView("customer_main_view.fxml", "Customer Dashboard");
             }
-            switch (user.get().getRole()) {
-                case ORGANIZER -> ViewNavigator.navigateToOrganizerDashboard();
-                case CUSTOMER -> ViewNavigator.navigateToCustomerDashboard();
-                default -> errorLabel.setText("Unsupported role");
-            }
-        } catch (SQLException ex) {
-            LOGGER.error("Login failed", ex);
-            errorLabel.setText("Unable to login. Try again later.");
+        } catch (IOException e) {
+            errorLabel.setText("Navigation error: " + e.getMessage());
         }
     }
 
     @FXML
-    public void onRegisterLink(ActionEvent event) {
-        ViewNavigator.navigateToRegistration();
+    public void handleRegisterLink(ActionEvent event) {
+        try {
+            navigateToView("register_view.fxml", "Register");
+        } catch (IOException e) {
+            errorLabel.setText("Navigation error: " + e.getMessage());
+        }
+    }
+    
+    private void navigateToView(String fxmlFile, String title) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/" + fxmlFile));
+        Parent root = loader.load();
+        
+        Stage stage = (Stage) loginButton.getScene().getWindow();
+        Scene scene = new Scene(root);
+        scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
+        
+        stage.setScene(scene);
+        stage.setTitle(title);
+        stage.show();
     }
 }
