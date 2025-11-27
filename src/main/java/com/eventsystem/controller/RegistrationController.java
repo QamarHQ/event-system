@@ -46,20 +46,60 @@ public class RegistrationController {
 
     @FXML
     public void onRegister(ActionEvent event) {
+        errorLabel.setText("");
+        
         if (authService == null) {
             errorLabel.setText("Registration unavailable");
             return;
         }
-        if (!passwordField.getText().equals(confirmPasswordField.getText())) {
+        
+        String fullName = fullNameField.getText();
+        String email = emailField.getText();
+        String password = passwordField.getText();
+        String confirmPassword = confirmPasswordField.getText();
+        
+        // Validation
+        if (fullName == null || fullName.trim().isEmpty()) {
+            errorLabel.setText("Full name is required");
+            return;
+        }
+        
+        if (email == null || email.trim().isEmpty()) {
+            errorLabel.setText("Email is required");
+            return;
+        }
+        
+        if (!email.contains("@")) {
+            errorLabel.setText("Invalid email address");
+            return;
+        }
+        
+        if (password == null || password.isEmpty()) {
+            errorLabel.setText("Password is required");
+            return;
+        }
+        
+        if (password.length() < 6) {
+            errorLabel.setText("Password must be at least 6 characters");
+            return;
+        }
+        
+        if (!password.equals(confirmPassword)) {
             errorLabel.setText("Passwords do not match");
             return;
         }
+        
         try {
-            authService.register(fullNameField.getText(), emailField.getText(), passwordField.getText(), organizerCheckBox.isSelected());
+            authService.register(fullName.trim(), email.trim(), password, organizerCheckBox.isSelected());
+            LOGGER.info("User registered successfully: {}", email);
             ViewNavigator.navigateToLogin();
         } catch (SQLException ex) {
             LOGGER.error("Registration failed", ex);
-            errorLabel.setText("Unable to register. Try again later.");
+            if (ex.getMessage() != null && ex.getMessage().contains("UNIQUE")) {
+                errorLabel.setText("Email already registered");
+            } else {
+                errorLabel.setText("Unable to register. Try again later.");
+            }
         }
     }
 

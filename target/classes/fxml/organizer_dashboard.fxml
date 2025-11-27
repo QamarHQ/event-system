@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventsystem.controller.OrganizerDashboardController">
+    <top>
+        <ToolBar>
+            <TextField fx:id="eventFilterField" promptText="Filter events" />
+            <Button text="Add" onAction="#onAddEvent" />
+            <Button text="Edit" onAction="#onEditEvent" />
+            <Button text="Delete" onAction="#onDeleteEvent" />
+            <Button text="Refresh" onAction="#onRefresh" />
+        </ToolBar>
+    </top>
+    <left>
+        <TableView fx:id="eventsTable" prefWidth="350" onMouseClicked="#onEventSelectionChanged">
+            <columns>
+                <TableColumn fx:id="eventNameColumn" text="Event" />
+                <TableColumn fx:id="categoryColumn" text="Category" />
+                <TableColumn fx:id="dateColumn" text="Date" />
+            </columns>
+        </TableView>
+    </left>
+    <center>
+        <VBox spacing="10" padding="10">
+            <HBox spacing="15">
+                <VBox spacing="5">
+                    <Label text="Tickets Sold" />
+                    <Label fx:id="ticketsSoldLabel" />
+                </VBox>
+                <VBox spacing="5">
+                    <Label text="Tickets Remaining" />
+                    <Label fx:id="ticketsRemainingLabel" />
+                </VBox>
+                <VBox spacing="5">
+                    <Label text="Revenue" />
+                    <Label fx:id="revenueLabel" />
+                </VBox>
+            </HBox>
+            <SplitPane orientation="VERTICAL">
+                <PieChart fx:id="ticketInventoryChart" />
+                <BarChart fx:id="ticketTypeChart">
+                    <xAxis>
+                        <CategoryAxis />
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis />
+                    </yAxis>
+                </BarChart>
+            </SplitPane>
+        </VBox>
+    </center>
+    <bottom>
+        <TableView fx:id="transactionTable" prefHeight="200" />
+    </bottom>
+</BorderPane>
