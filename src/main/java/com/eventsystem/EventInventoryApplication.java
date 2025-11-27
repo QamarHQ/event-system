@@ -1,5 +1,6 @@
 package com.eventsystem;
 
+import com.eventsystem.config.DatabaseInitializer;
 import com.eventsystem.config.ViewNavigator;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -16,6 +17,10 @@ public class EventInventoryApplication extends Application {
     @Override
     public void start(Stage primaryStage) {
         LOGGER.info("Starting Event Inventory Management System");
+        
+        // Initialize database schema
+        DatabaseInitializer.initialize();
+        
         ViewNavigator.initialize(primaryStage);
         ViewNavigator.navigateToLogin();
     }
