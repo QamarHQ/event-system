@@ -5,7 +5,7 @@ module com.eventsystem {
     requires javafx.graphics;
     requires javafx.web;
     requires org.slf4j;
-    requires org.mindrot.jbcrypt;
+    requires jbcrypt;
 
     opens com.eventsystem to javafx.graphics;
     opens com.eventsystem.controller to javafx.fxml;
