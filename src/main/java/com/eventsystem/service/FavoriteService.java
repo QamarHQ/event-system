@@ -1,18 +1,21 @@
 package com.eventsystem.service;
 
 import com.eventsystem.model.Event;
+import com.eventsystem.model.User;
 
-import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Supports saving and removing favorite events.
+ * Service interface for favorite/liked events - implemented by backend team.
+ * Frontend controllers call these methods.
  */
 public interface FavoriteService {
 
-    void saveFavorite(long customerId, long eventId) throws SQLException;
-
-    void removeFavorite(long customerId, long eventId) throws SQLException;
-
-    List<Event> getFavorites(long customerId) throws SQLException;
+    // Favorite operations
+    void addToFavorites(User user, Event event);
+    void removeFromFavorites(User user, Event event);
+    List<Event> getFavoriteEvents(long userId);
+    
+    // Check if event is favorited
+    boolean isFavorite(long userId, long eventId);
 }

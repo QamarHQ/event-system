@@ -1,10 +1,9 @@
 package com.eventsystem.model;
 
 import java.math.BigDecimal;
-import java.util.Objects;
 
 /**
- * Represents a purchasable ticket option for an event.
+ * TicketType model for frontend display - backend team handles persistence details.
  */
 public class TicketType {
 
@@ -13,78 +12,40 @@ public class TicketType {
     private String name;
     private BigDecimal price;
     private int capacity;
+    private int availableQuantity;
 
     public TicketType() {
-        // Default constructor for frameworks
+        // Default constructor for JavaFX
     }
 
-    public TicketType(long id, long eventId, String name, BigDecimal price, int capacity) {
-        this.id = id;
-        this.eventId = eventId;
+    public TicketType(String name, BigDecimal price, int capacity) {
         this.name = name;
         this.price = price;
         this.capacity = capacity;
+        this.availableQuantity = capacity;
     }
 
-    public long getId() {
-        return id;
-    }
+    // Basic getters and setters
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
 
-    public void setId(long id) {
-        this.id = id;
-    }
+    public long getEventId() { return eventId; }
+    public void setEventId(long eventId) { this.eventId = eventId; }
 
-    public long getEventId() {
-        return eventId;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public void setEventId(long eventId) {
-        this.eventId = eventId;
-    }
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
 
-    public String getName() {
-        return name;
-    }
+    public int getCapacity() { return capacity; }
+    public void setCapacity(int capacity) { this.capacity = capacity; }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
-    public void setPrice(BigDecimal price) {
-        this.price = price;
-    }
-
-    public int getCapacity() {
-        return capacity;
-    }
-
-    public void setCapacity(int capacity) {
-        this.capacity = capacity;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        TicketType that = (TicketType) o;
-        return id == that.id;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
+    public int getAvailableQuantity() { return availableQuantity; }
+    public void setAvailableQuantity(int availableQuantity) { this.availableQuantity = availableQuantity; }
 
     @Override
     public String toString() {
-        return name + " ($" + price + ")";
+        return name + " - $" + price + " (" + availableQuantity + " available)";
     }
 }

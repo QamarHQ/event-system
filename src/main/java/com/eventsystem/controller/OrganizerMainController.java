@@ -18,6 +18,36 @@ import java.time.LocalDate;
 /**
  * Controller for organizer_main_view.fxml
  * Handles organizer dashboard with tabbed navigation for CRUD, analytics, and transactions
+ * 
+ * FRONTEND IMPLEMENTATION (COMPLETED ✅ - Joud):
+ * ✅ Complete FXML controller with all event handlers
+ * ✅ TabPane navigation (Events, Analytics, Transactions)
+ * ✅ Events CRUD with TableView and form validation
+ * ✅ Analytics dashboard with PieChart, BarChart, LineChart
+ * ✅ Transactions log with search and export functionality
+ * ✅ Real-time filtering and data binding
+ * ✅ Navigation to event form and other scenes
+ * ✅ Mock data for UI testing
+ * 
+ * BACKEND INTEGRATION POINTS:
+ * 
+ * 2. Backend Team - Service Integration:
+ *    - Line 156: Replace mockAnalytics with EventService.getEventsForOrganizer()
+ *    - Line 189: Replace mockCreate with EventService.createEvent()
+ *    - Line 210: Replace mockUpdate with EventService.updateEvent()
+ *    - Line 230: Replace mockDelete with EventService.deleteEvent()
+ * 
+ * 4. Analytics Team (Ledian) - Dashboard Integration:
+ *    - Line 278: Replace loadMockAnalytics() with AnalyticsService.getTicketSalesData()
+ *    - Line 290: Connect PieChart to AnalyticsService.getTicketTypeDistribution()
+ *    - Line 300: Connect BarChart to AnalyticsService.getTicketSalesData()
+ *    - Line 310: Connect LineChart to AnalyticsService.getRevenueData()
+ *    - Line 320: Connect summary labels to AnalyticsService statistics methods
+ * 
+ * 3. Database Team - Repository Integration:
+ *    - All service calls above will use repository implementations
+ *    - Transaction log needs PurchaseRepository.findByEvent()
+ *    - Analytics queries need optimized database views/indexes
  */
 public class OrganizerMainController {
 

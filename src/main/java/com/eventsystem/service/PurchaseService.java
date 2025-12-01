@@ -1,18 +1,23 @@
 package com.eventsystem.service;
 
 import com.eventsystem.model.Purchase;
+import com.eventsystem.model.Event;
+import com.eventsystem.model.TicketType;
+import com.eventsystem.model.User;
 
-import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Encapsulates ticket purchasing workflows.
+ * Service interface for purchase operations - implemented by backend team.
+ * Frontend controllers call these methods.
  */
 public interface PurchaseService {
 
-    Purchase purchaseTickets(Purchase purchase) throws SQLException;
-
-    List<Purchase> getPurchaseHistoryForCustomer(long customerId) throws SQLException;
-
-    List<Purchase> getPurchasesForEvent(long eventId) throws SQLException;
+    // Purchase operations
+    Purchase createPurchase(User user, Event event, TicketType ticketType, int quantity);
+    List<Purchase> getPurchasesForUser(long userId);
+    List<Purchase> getPurchasesForEvent(long eventId);
+    
+    // Purchase validation
+    boolean canPurchaseTickets(long eventId, long ticketTypeId, int quantity);
 }
