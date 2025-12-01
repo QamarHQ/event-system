@@ -1,16 +1,29 @@
 package com.eventsystem.service;
 
 import com.eventsystem.model.User;
-
-import java.sql.SQLException;
-import java.util.Optional;
+import com.eventsystem.model.Role;
 
 /**
- * Handles registration and login logic.
+ * Service interface for authentication - implemented by backend team.
+ * Frontend controllers call these methods.
+ * 
+ * BACKEND TEAM RESPONSIBILITIES:
+ * - TODO: Create AuthServiceImpl class
+ * - TODO: Implement password hashing (BCrypt or similar)
+ * - TODO: Add session management for logged-in users
+ * - TODO: Implement email validation and uniqueness checks
+ * - TODO: Add role-based authorization logic
+ * - TODO: Integrate with UserRepository for database operations
+ * - TODO: Handle login rate limiting and security
  */
 public interface AuthService {
 
-    Optional<User> login(String email, String password) throws SQLException;
-
-    User register(String fullName, String email, String password, boolean organizer) throws SQLException;
+    // Authentication methods
+    boolean authenticate(String username, String password);
+    User getUserByUsername(String username);
+    
+    // Registration methods  
+    boolean registerUser(String fullName, String email, String password, Role role);
+    boolean isEmailAvailable(String email);
+    boolean isUsernameAvailable(String username);
 }

@@ -2,106 +2,65 @@ package com.eventsystem.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Objects;
 
 /**
- * Records a completed ticket transaction.
+ * Purchase model for frontend display - backend team handles persistence details.
  */
 public class Purchase {
 
     private long id;
     private long customerId;
     private long eventId;
-    private long ticketTypeId;
+    private String eventName;
+    private String ticketTypeName;
     private int quantity;
     private BigDecimal totalAmount;
     private LocalDateTime purchasedAt;
+    private String status;
 
     public Purchase() {
-        // Default constructor for frameworks
+        // Default constructor for JavaFX
     }
 
-    public Purchase(long id, long customerId, long eventId, long ticketTypeId, int quantity,
-                    BigDecimal totalAmount, LocalDateTime purchasedAt) {
-        this.id = id;
-        this.customerId = customerId;
-        this.eventId = eventId;
-        this.ticketTypeId = ticketTypeId;
+    public Purchase(String eventName, String ticketTypeName, int quantity, BigDecimal totalAmount, String status) {
+        this.eventName = eventName;
+        this.ticketTypeName = ticketTypeName;
         this.quantity = quantity;
         this.totalAmount = totalAmount;
-        this.purchasedAt = purchasedAt;
+        this.status = status;
+        this.purchasedAt = LocalDateTime.now();
     }
 
-    public long getId() {
-        return id;
-    }
+    // Basic getters and setters
+    public long getId() { return id; }
+    public void setId(long id) { this.id = id; }
 
-    public void setId(long id) {
-        this.id = id;
-    }
+    public long getCustomerId() { return customerId; }
+    public void setCustomerId(long customerId) { this.customerId = customerId; }
 
-    public long getCustomerId() {
-        return customerId;
-    }
+    public long getEventId() { return eventId; }
+    public void setEventId(long eventId) { this.eventId = eventId; }
 
-    public void setCustomerId(long customerId) {
-        this.customerId = customerId;
-    }
+    public String getEventName() { return eventName; }
+    public void setEventName(String eventName) { this.eventName = eventName; }
 
-    public long getEventId() {
-        return eventId;
-    }
+    public String getTicketTypeName() { return ticketTypeName; }
+    public void setTicketTypeName(String ticketTypeName) { this.ticketTypeName = ticketTypeName; }
 
-    public void setEventId(long eventId) {
-        this.eventId = eventId;
-    }
+    public int getQuantity() { return quantity; }
+    public void setQuantity(int quantity) { this.quantity = quantity; }
 
-    public long getTicketTypeId() {
-        return ticketTypeId;
-    }
+    public BigDecimal getTotalAmount() { return totalAmount; }
+    public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
 
-    public void setTicketTypeId(long ticketTypeId) {
-        this.ticketTypeId = ticketTypeId;
-    }
+    public LocalDateTime getPurchasedAt() { return purchasedAt; }
+    public void setPurchasedAt(LocalDateTime purchasedAt) { this.purchasedAt = purchasedAt; }
 
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
-
-    public BigDecimal getTotalAmount() {
-        return totalAmount;
-    }
-
-    public void setTotalAmount(BigDecimal totalAmount) {
-        this.totalAmount = totalAmount;
-    }
-
-    public LocalDateTime getPurchasedAt() {
-        return purchasedAt;
-    }
-
-    public void setPurchasedAt(LocalDateTime purchasedAt) {
-        this.purchasedAt = purchasedAt;
-    }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Purchase purchase = (Purchase) o;
-        return id == purchase.id;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
+    public String toString() {
+        return eventName + " - " + quantity + "x " + ticketTypeName + " ($" + totalAmount + ")";
     }
 }

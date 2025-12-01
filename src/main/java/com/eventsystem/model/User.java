@@ -1,31 +1,26 @@
 package com.eventsystem.model;
 
-import java.time.LocalDateTime;
-import java.util.Objects;
-
 /**
- * Represents a customer or organizer account.
+ * User model for frontend display - backend team handles persistence details.
  */
 public class User {
 
     private long id;
     private String fullName;
     private String email;
-    private String passwordHash;
+    private String username;
     private Role role;
-    private LocalDateTime createdAt;
 
     public User() {
-        // Default constructor for JavaFX and JDBC mapping
+        // Default constructor for JavaFX
     }
 
-    public User(long id, String fullName, String email, String passwordHash, Role role, LocalDateTime createdAt) {
+    public User(long id, String fullName, String email, String username, Role role) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
-        this.passwordHash = passwordHash;
+        this.username = username;
         this.role = role;
-        this.createdAt = createdAt;
     }
 
     public long getId() {
@@ -52,12 +47,12 @@ public class User {
         this.email = email;
     }
 
-    public String getPasswordHash() {
-        return passwordHash;
+    public String getUsername() {
+        return username;
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public Role getRole() {
@@ -68,28 +63,8 @@ public class User {
         this.role = role;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        User user = (User) o;
-        return id == user.id && Objects.equals(email, user.email);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, email);
+    public String toString() {
+        return fullName + " (" + email + ")";
     }
 }

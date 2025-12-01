@@ -1,20 +1,35 @@
 package com.eventsystem.service;
 
-import com.eventsystem.dto.EventSalesSummary;
-import com.eventsystem.dto.SalesByTicketType;
-import com.eventsystem.dto.TransactionRecord;
-
-import java.sql.SQLException;
-import java.util.List;
+import java.util.Map;
+import java.time.LocalDate;
 
 /**
- * Supplies organizer dashboards with aggregated data.
+ * Service interface for analytics data - implemented by backend team.
+ * Frontend controllers call these methods for charts and reports.
+ * 
+ * ANALYTICS TEAM (LEDIAN) RESPONSIBILITIES:
+ * - TODO: Create AnalyticsServiceImpl class
+ * - TODO: Implement PieChart data: Tickets sold vs remaining capacity
+ * - TODO: Implement BarChart data: Sales by ticket type for each event
+ * - TODO: Calculate revenue statistics and growth metrics
+ * - TODO: Generate transaction logs with proper sorting/filtering
+ * - TODO: Add date range filtering for all analytics
+ * - TODO: Optimize queries for dashboard performance
+ * 
+ * FRONTEND INTEGRATION (ALREADY DONE ✅):
+ * - OrganizerMainController calls these methods
+ * - Data is bound to PieChart, BarChart, and TableView
+ * - Real-time refresh when date filters change
  */
 public interface AnalyticsService {
 
-    EventSalesSummary loadSalesSummary(long eventId) throws SQLException;
-
-    List<SalesByTicketType> loadTicketTypeBreakdown(long eventId) throws SQLException;
-
-    List<TransactionRecord> loadRecentTransactions(long eventId) throws SQLException;
+    // Sales analytics for charts
+    Map<String, Integer> getTicketSalesData(long organizerId, LocalDate startDate, LocalDate endDate);
+    Map<String, Double> getRevenueData(long organizerId, LocalDate startDate, LocalDate endDate);
+    Map<String, Integer> getTicketTypeDistribution(long organizerId);
+    
+    // Summary statistics
+    double getTotalRevenue(long organizerId);
+    int getTotalTicketsSold(long organizerId);
+    double getAverageTicketPrice(long organizerId);
 }
