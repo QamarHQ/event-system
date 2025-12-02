@@ -6,7 +6,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 /**
- * Provides shared JDBC connection helper for repositories.
+ * Shared JDBC helper that hands out a fresh connection.
+ * Kept minimal so repository implementations stay light.
  */
 public abstract class BaseRepository {
 

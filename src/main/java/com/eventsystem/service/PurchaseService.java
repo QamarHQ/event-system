@@ -2,7 +2,7 @@ package com.eventsystem.service;
 
 import com.eventsystem.model.Purchase;
 import com.eventsystem.model.Event;
-import com.eventsystem.model.TicketType;
+import com.eventsystem.model.Purchase;
 import com.eventsystem.model.User;
 
 import java.util.List;
@@ -14,10 +14,15 @@ import java.util.List;
 public interface PurchaseService {
 
     // Purchase operations
-    Purchase createPurchase(User user, Event event, TicketType ticketType, int quantity);
+    Purchase createPurchase(User user, Event event, int quantityGeneral, int quantityVip);
     List<Purchase> getPurchasesForUser(long userId);
     List<Purchase> getPurchasesForEvent(long eventId);
     
     // Purchase validation
     boolean canPurchaseTickets(long eventId, long ticketTypeId, int quantity);
+    
+    // Adapter method for controllers
+    default List<Purchase> getPurchaseHistoryForCustomer(long customerId) {
+        return getPurchasesForUser(customerId);
+    }
 }

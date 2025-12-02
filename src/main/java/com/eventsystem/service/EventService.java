@@ -1,7 +1,6 @@
 package com.eventsystem.service;
 
 import com.eventsystem.model.Event;
-import com.eventsystem.model.TicketType;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -32,6 +31,8 @@ public interface EventService {
     List<Event> getEventsForOrganizer(long organizerId);
     List<Event> searchEvents(String query, LocalDate dateFilter);
     
-    // Ticket type management
-    List<TicketType> getTicketTypesForEvent(long eventId);
+    // Adapter method for controllers
+    default List<Event> listEventsForOrganizer(long organizerId) {
+        return getEventsForOrganizer(organizerId);
+    }
 }
