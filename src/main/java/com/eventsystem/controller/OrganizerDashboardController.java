@@ -123,8 +123,8 @@ public class OrganizerDashboardController {
         try {
             List<Event> result = eventService.listEventsForOrganizer(0L); // TODO: replace with authenticated organizer id
             events.setAll(result);
-        } catch (SQLException ex) {
-            LOGGER.error("Unable to load organizer events", ex);
+        } catch (Exception ex) {
+            LOGGER.error("Failed to load organizer events", ex);
         }
     }
 
@@ -151,7 +151,7 @@ public class OrganizerDashboardController {
             ticketTypeChart.getData().add(series);
 
             transactions.setAll(analyticsService.loadRecentTransactions(eventId));
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             LOGGER.error("Unable to load analytics", ex);
         }
     }

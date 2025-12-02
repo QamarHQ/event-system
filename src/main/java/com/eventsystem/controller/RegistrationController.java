@@ -93,7 +93,7 @@ public class RegistrationController {
             authService.register(fullName.trim(), email.trim(), password, organizerCheckBox.isSelected());
             LOGGER.info("User registered successfully: {}", email);
             ViewNavigator.navigateToLogin();
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             LOGGER.error("Registration failed", ex);
             if (ex.getMessage() != null && ex.getMessage().contains("UNIQUE")) {
                 errorLabel.setText("Email already registered");

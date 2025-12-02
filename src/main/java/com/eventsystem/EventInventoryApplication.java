@@ -33,16 +33,21 @@ public class EventInventoryApplication extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        // Database Team: Initialize database on startup ✅
+        try {
+            com.eventsystem.config.DatabaseConfig.initializeDatabase();
+            System.out.println("Database initialized successfully");
+        } catch (Exception e) {
+            System.err.println("Failed to initialize database: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
         // Frontend responsibility ✅
         ViewNavigator.initialize(primaryStage);
-        ViewNavigator.navigateTo("login_view.fxml", "Event System - Login");
+        ViewNavigator.navigateToLogin();
         
         // TODO (Backend Team): Initialize dependency injection container
         // ServiceContainer.initialize();
-        
-        // TODO (Database Team): Initialize database connection
-        // DatabaseInitializer.initialize();
-        // DatabaseManager.runMigrations();
         
         // TODO (API Integration Team): Initialize external service clients  
         // GoogleMapsClient.initialize(apiKey);

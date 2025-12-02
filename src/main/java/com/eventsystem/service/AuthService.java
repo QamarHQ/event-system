@@ -26,4 +26,10 @@ public interface AuthService {
     boolean registerUser(String fullName, String email, String password, Role role);
     boolean isEmailAvailable(String email);
     boolean isUsernameAvailable(String username);
+    
+    // Adapter method for boolean-based registration
+    default boolean register(String fullName, String email, String password, boolean isOrganizer) {
+        Role role = isOrganizer ? Role.ORGANIZER : Role.CUSTOMER;
+        return registerUser(fullName, email, password, role);
+    }
 }

@@ -49,8 +49,8 @@ public class FavoritesController {
         try {
             favoriteService.removeFavorite(customerId, selected.getId());
             reloadFavorites();
-        } catch (SQLException ex) {
-            LOGGER.error("Unable to remove favorite", ex);
+        } catch (Exception ex) {
+            LOGGER.error("Failed to remove favorite", ex);
         }
     }
 
@@ -62,8 +62,8 @@ public class FavoritesController {
         try {
             List<Event> data = favoriteService.getFavorites(customerId);
             favorites.setAll(data);
-        } catch (SQLException ex) {
-            LOGGER.error("Unable to load favorites", ex);
+        } catch (Exception ex) {
+            LOGGER.error("Failed to load favorites", ex);
         }
     }
 }
