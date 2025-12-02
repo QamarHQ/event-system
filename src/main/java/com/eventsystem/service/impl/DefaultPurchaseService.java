@@ -66,9 +66,9 @@ public class DefaultPurchaseService implements PurchaseService {
         return purchaseRepository.findByEvent(eventId);
     }
 
-    // Helper overload used by some controllers: ensure event id valid and at least one ticket requested
+    //added helper overload
     public boolean canPurchaseTickets(long eventId, int quantityGeneral, int quantityVip) {
-        // helper overload used by some controllers: ensure event id valid and at least one ticket requested
+        //ensure event id valid and at least one ticket requested
         return eventId > 0 && (quantityGeneral + quantityVip) > 0;
     }
 
