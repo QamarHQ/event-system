@@ -29,15 +29,15 @@ public final class ViewNavigator {
     }
 
     public static void navigateToLogin() {
-        navigate("/fxml/login.fxml", 480, 640);
+        navigate("/fxml/login_view.fxml", 480, 640);
     }
 
     public static void navigateToRegistration() {
-        navigate("/fxml/registration.fxml", 520, 700);
+        navigate("/fxml/register_view.fxml", 520, 700);
     }
 
     public static void navigateToCustomerDashboard() {
-        navigate("/fxml/customer_dashboard.fxml", 768, 1280);
+        navigate("/fxml/customer_main_view.fxml", 768, 1280);
     }
 
     public static void navigateToOrganizerDashboard() {
@@ -45,7 +45,7 @@ public final class ViewNavigator {
     }
 
     public static void navigateToEventForm() {
-        navigate("/fxml/event_form.fxml", 600, 900);
+        navigate("/fxml/event_form_view.fxml", 600, 900);
     }
 
     public static void navigateToAnalytics() {
@@ -53,7 +53,7 @@ public final class ViewNavigator {
     }
 
     public static void navigateToMap() {
-        navigate("/fxml/map_view.fxml", 600, 900);
+        navigate("/fxml/maps_view.fxml", 600, 900);
     }
 
     private static void navigate(String fxmlPath, int height, int width) {
