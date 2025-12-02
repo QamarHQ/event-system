@@ -21,27 +21,27 @@ public final class ControllerInjector {
         }
 
         if (controller instanceof LoginController) {
-            ((LoginController) controller).setAuthService(AppContext.authService());
+            ((LoginController) controller).setAuthService(ServiceRegistry.authService());
         } else if (controller instanceof RegistrationController) {
-            ((RegistrationController) controller).setAuthService(AppContext.authService());
+            ((RegistrationController) controller).setAuthService(ServiceRegistry.authService());
         } else if (controller instanceof CustomerDashboardController) {
             CustomerDashboardController cdc = (CustomerDashboardController) controller;
-            cdc.setEventService(AppContext.eventService());
-            cdc.setPurchaseService(AppContext.purchaseService());
+            cdc.setEventService(ServiceRegistry.eventService());
+            cdc.setPurchaseService(ServiceRegistry.purchaseService());
         } else if (controller instanceof OrganizerDashboardController) {
             OrganizerDashboardController odc = (OrganizerDashboardController) controller;
-            odc.setEventService(AppContext.eventService());
-            odc.setAnalyticsService(AppContext.analyticsService());
+            odc.setEventService(ServiceRegistry.eventService());
+            odc.setAnalyticsService(ServiceRegistry.analyticsService());
         } else if (controller instanceof EventFormController) {
-            ((EventFormController) controller).setEventService(AppContext.eventService());
+            ((EventFormController) controller).setEventService(ServiceRegistry.eventService());
         } else if (controller instanceof AnalyticsController) {
-            ((AnalyticsController) controller).setAnalyticsService(AppContext.analyticsService());
+            ((AnalyticsController) controller).setAnalyticsService(ServiceRegistry.analyticsService());
         } else if (controller instanceof MapViewController) {
-            ((MapViewController) controller).setMapService(AppContext.mapService());
+            ((MapViewController) controller).setMapService(ServiceRegistry.mapService());
         } else if (controller instanceof FavoritesController) {
-            ((FavoritesController) controller).setFavoriteService(AppContext.favoriteService());
+            ((FavoritesController) controller).setFavoriteService(ServiceRegistry.favoriteService());
         } else if (controller instanceof PurchaseHistoryController) {
-            ((PurchaseHistoryController) controller).setPurchaseService(AppContext.purchaseService());
+            ((PurchaseHistoryController) controller).setPurchaseService(ServiceRegistry.purchaseService());
         }
 
         LOGGER.debug("Injected dependencies for controller: {}", controller.getClass().getSimpleName());

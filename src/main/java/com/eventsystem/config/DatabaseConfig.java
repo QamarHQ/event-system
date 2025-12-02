@@ -17,9 +17,9 @@ import java.util.stream.Collectors;
  */
 public final class DatabaseConfig {
 
-    private static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/event_system";
-    private static final String DEFAULT_USER = "postgres";
-    private static final String DEFAULT_PASSWORD = "postgres";
+    private static String dbUrl = "jdbc:postgresql://localhost:5432/event_system";
+    private static String dbUser = "postgres";
+    private static String dbPassword = "postgres";
     private static final String SCHEMA_PATH = "/db/schema.sql";
     private static boolean initialized = false;
 
@@ -27,14 +27,19 @@ public final class DatabaseConfig {
         // Utility class - prevent instantiation
     }
 
+    public static void configure(AppConfig config) {
+        if (config != null) {
+            dbUrl = config.dbUrl();
+            dbUser = config.dbUser();
+            dbPassword = config.dbPassword();
+        }
+    }
+
     /**
      * Get a new database connection.
      */
     public static Connection getConnection() throws SQLException {
-        String url = System.getenv().getOrDefault("DB_URL", DEFAULT_URL);
-        String user = System.getenv().getOrDefault("DB_USER", DEFAULT_USER);
-        String password = System.getenv().getOrDefault("DB_PASSWORD", DEFAULT_PASSWORD);
-        return DriverManager.getConnection(url, user, password);
+        return DriverManager.getConnection(dbUrl, dbUser, dbPassword);
     }
 
     /**
