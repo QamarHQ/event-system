@@ -20,4 +20,9 @@ public interface PurchaseService {
     
     // Purchase validation
     boolean canPurchaseTickets(long eventId, long ticketTypeId, int quantity);
+    
+    // Adapter method for controllers
+    default List<Purchase> getPurchaseHistoryForCustomer(long customerId) {
+        return getPurchasesForUser(customerId);
+    }
 }

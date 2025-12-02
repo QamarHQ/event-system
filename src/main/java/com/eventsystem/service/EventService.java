@@ -34,4 +34,9 @@ public interface EventService {
     
     // Ticket type management
     List<TicketType> getTicketTypesForEvent(long eventId);
+    
+    // Adapter method for controllers
+    default List<Event> listEventsForOrganizer(long organizerId) {
+        return getEventsForOrganizer(organizerId);
+    }
 }
