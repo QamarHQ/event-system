@@ -5,7 +5,6 @@ import com.eventsystem.model.Favorite;
 import com.eventsystem.model.User;
 import com.eventsystem.repository.EventRepository;
 import com.eventsystem.repository.FavoriteRepository;
-import com.eventsystem.repository.jdbc.JdbcFavoriteRepository;
 import com.eventsystem.service.FavoriteService;
 
 import java.sql.SQLException;
@@ -84,10 +83,9 @@ public class DefaultFavoriteService implements FavoriteService {
         }
 
         try {
-            if (favoriteRepository instanceof JdbcFavoriteRepository) {
-                return ((JdbcFavoriteRepository) favoriteRepository).isFavorite(userId, eventId);
-            }
-            return false;
+            return favoriteRepository.findByCustomer(userId)
+                    .stream()
+                    .anyMatch(fav -> fav.getEventId() == eventId);
         } catch (SQLException e) {
             throw new RuntimeException("Failed to check favorite status", e);
         }

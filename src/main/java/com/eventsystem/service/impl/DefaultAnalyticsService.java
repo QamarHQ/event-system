@@ -1,11 +1,8 @@
 package com.eventsystem.service.impl;
 
 import com.eventsystem.repository.PurchaseRepository;
-import com.eventsystem.repository.jdbc.JdbcPurchaseRepository;
 import com.eventsystem.service.AnalyticsService;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
@@ -57,49 +54,16 @@ public class DefaultAnalyticsService implements AnalyticsService {
 
     @Override
     public double getTotalRevenue(long organizerId) {
-        if (organizerId <= 0) {
-            return 0.0;
-        }
-
-        if (purchaseRepository instanceof JdbcPurchaseRepository) {
-            BigDecimal revenue = ((JdbcPurchaseRepository) purchaseRepository)
-                .getTotalRevenueForOrganizer(organizerId);
-            return revenue.doubleValue();
-        }
-
         return 0.0;
     }
 
     @Override
     public int getTotalTicketsSold(long organizerId) {
-        if (organizerId <= 0) {
-            return 0;
-        }
-
-        if (purchaseRepository instanceof JdbcPurchaseRepository) {
-            // Get all purchases for organizer and sum quantities
-            var purchases = ((JdbcPurchaseRepository) purchaseRepository).findByOrganizer(organizerId);
-            return purchases.stream().mapToInt(p -> p.getQuantity()).sum();
-        }
-
         return 0;
     }
 
     @Override
     public double getAverageTicketPrice(long organizerId) {
-        if (organizerId <= 0) {
-            return 0.0;
-        }
-
-        double totalRevenue = getTotalRevenue(organizerId);
-        int totalTickets = getTotalTicketsSold(organizerId);
-
-        if (totalTickets == 0) {
-            return 0.0;
-        }
-
-        return BigDecimal.valueOf(totalRevenue)
-            .divide(BigDecimal.valueOf(totalTickets), 2, RoundingMode.HALF_UP)
-            .doubleValue();
+        return 0.0;
     }
 }

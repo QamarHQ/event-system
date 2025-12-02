@@ -1,278 +1,226 @@
 package com.eventsystem.repository.jdbc;
 
-import com.eventsystem.model.Role;
 import com.eventsystem.model.User;
 import com.eventsystem.repository.BaseRepository;
 import com.eventsystem.repository.UserRepository;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * JDBC implementation of UserRepository using SQLite.
+ * Minimal Postgres-backed user repository aligned with the simplified User model.
  */
 public class JdbcUserRepository extends BaseRepository implements UserRepository {
 
     @Override
     public void create(User user) {
-        String sql = "INSERT INTO users (full_name, email, username, password_hash, role, created_at) " +
-                     "VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)";
-        
+        String sql = """
+                INSERT INTO users (full_name, email, username, password_hash, role, created_at)
+                VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+                RETURNING id
+                """;
         try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             stmt.setString(1, user.getFullName());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getUsername());
-            stmt.setString(4, user.getEmail()); // Password hash - will be set by service layer
-            stmt.setString(5, user.getRole().name());
-            
-            stmt.executeUpdate();
-            
-            try (ResultSet rs = stmt.getGeneratedKeys()) {
+            stmt.setString(4, user.getPasswordHash());
+            stmt.setString(5, user.getRole() != null ? user.getRole().name() : null);
+
+            try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     user.setId(rs.getLong(1));
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to create user: " + user.getEmail(), e);
+            throw new RuntimeException("Failed to create user " + user.getEmail(), e);
         }
     }
 
     @Override
     public Optional<User> findById(long id) {
-        String sql = "SELECT id, full_name, email, username, role FROM users WHERE id = ?";
-        
+        String sql = baseSelect() + " WHERE id = ?";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
             stmt.setLong(1, id);
-            
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRowToUser(rs));
-                }
-            }
+            return single(stmt);
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to find user by id: " + id, e);
+            throw new RuntimeException("Failed to find user " + id, e);
         }
-        
-        return Optional.empty();
     }
 
     @Override
     public Optional<User> findByEmail(String email) {
-        String sql = "SELECT id, full_name, email, username, role FROM users WHERE email = ?";
-        
+        String sql = baseSelect() + " WHERE email = ?";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
             stmt.setString(1, email);
-            
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRowToUser(rs));
-                }
-            }
+            return single(stmt);
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to find user by email: " + email, e);
+            throw new RuntimeException("Failed to find user by email " + email, e);
         }
-        
-        return Optional.empty();
     }
 
     @Override
     public Optional<User> findByUsername(String username) {
-        String sql = "SELECT id, full_name, email, username, role FROM users WHERE username = ?";
-        
+        String sql = baseSelect() + " WHERE username = ?";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
             stmt.setString(1, username);
-            
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRowToUser(rs));
-                }
-            }
+            return single(stmt);
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to find user by username: " + username, e);
+            throw new RuntimeException("Failed to find user by username " + username, e);
         }
-        
-        return Optional.empty();
     }
 
     @Override
     public void update(User user) {
-        String sql = "UPDATE users SET full_name = ?, email = ?, username = ?, role = ?, updated_at = CURRENT_TIMESTAMP " +
-                     "WHERE id = ?";
-        
+        String sql = """
+                UPDATE users SET full_name = ?, email = ?, username = ?, password_hash = ?, role = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """;
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
+
             stmt.setString(1, user.getFullName());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getUsername());
-            stmt.setString(4, user.getRole().name());
-            stmt.setLong(5, user.getId());
-            
+            stmt.setString(4, user.getPasswordHash());
+            stmt.setString(5, user.getRole() != null ? user.getRole().name() : null);
+            stmt.setLong(6, user.getId());
             stmt.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to update user: " + user.getId(), e);
+            throw new RuntimeException("Failed to update user " + user.getId(), e);
         }
     }
 
     @Override
     public void delete(long userId) {
         String sql = "DELETE FROM users WHERE id = ?";
-        
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
             stmt.setLong(1, userId);
             stmt.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to delete user: " + userId, e);
+            throw new RuntimeException("Failed to delete user " + userId, e);
         }
     }
 
     @Override
     public List<User> findAllOrganizers() {
-        String sql = "SELECT id, full_name, email, username, role FROM users WHERE role = 'ORGANIZER'";
-        return findUsersByQuery(sql);
+        return findByRole(User.Role.ORGANIZER);
     }
 
     @Override
     public List<User> findAllCustomers() {
-        String sql = "SELECT id, full_name, email, username, role FROM users WHERE role = 'CUSTOMER'";
-        return findUsersByQuery(sql);
+        return findByRole(User.Role.CUSTOMER);
     }
 
     @Override
     public boolean emailExists(String email) {
-        String sql = "SELECT COUNT(*) FROM users WHERE email = ?";
-        
+        String sql = "SELECT 1 FROM users WHERE email = ?";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
             stmt.setString(1, email);
-            
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1) > 0;
-                }
+                return rs.next();
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to check email existence: " + email, e);
+            throw new RuntimeException("Failed to check email " + email, e);
         }
-        
-        return false;
     }
 
     @Override
     public boolean usernameExists(String username) {
-        String sql = "SELECT COUNT(*) FROM users WHERE username = ?";
-        
+        String sql = "SELECT 1 FROM users WHERE username = ?";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
             stmt.setString(1, username);
-            
             try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1) > 0;
-                }
+                return rs.next();
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to check username existence: " + username, e);
+            throw new RuntimeException("Failed to check username " + username, e);
         }
-        
-        return false;
     }
 
-    /**
-     * Get password hash for authentication (used by AuthService).
-     */
     public String getPasswordHash(String username) {
         String sql = "SELECT password_hash FROM users WHERE username = ?";
-        
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            
             stmt.setString(1, username);
-            
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     return rs.getString("password_hash");
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to get password hash for username: " + username, e);
+            throw new RuntimeException("Failed to load password hash for " + username, e);
         }
-        
         return null;
     }
 
-    /**
-     * Create user with password hash (for registration).
-     */
     public void createWithPasswordHash(User user, String passwordHash) {
-        String sql = "INSERT INTO users (full_name, email, username, password_hash, role, created_at) " +
-                     "VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)";
-        
+        user.setPasswordHash(passwordHash);
+        create(user);
+    }
+
+    private List<User> findByRole(User.Role role) {
+        String sql = baseSelect() + " WHERE role = ?";
+        List<User> users = new ArrayList<>();
         try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            
-            stmt.setString(1, user.getFullName());
-            stmt.setString(2, user.getEmail());
-            stmt.setString(3, user.getUsername());
-            stmt.setString(4, passwordHash);
-            stmt.setString(5, user.getRole().name());
-            
-            stmt.executeUpdate();
-            
-            try (ResultSet rs = stmt.getGeneratedKeys()) {
-                if (rs.next()) {
-                    user.setId(rs.getLong(1));
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, role.name());
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    users.add(mapRow(rs));
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to create user with password: " + user.getEmail(), e);
+            throw new RuntimeException("Failed to load users by role", e);
         }
-    }
-
-    /**
-     * Helper method to execute a query and return list of users.
-     */
-    private List<User> findUsersByQuery(String sql) {
-        List<User> users = new ArrayList<>();
-        
-        try (Connection conn = getConnection();
-             Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            
-            while (rs.next()) {
-                users.add(mapRowToUser(rs));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to execute query: " + sql, e);
-        }
-        
         return users;
     }
 
-    /**
-     * Map a result set row to a User object.
-     */
-    private User mapRowToUser(ResultSet rs) throws SQLException {
+    private Optional<User> single(PreparedStatement stmt) throws SQLException {
+        try (ResultSet rs = stmt.executeQuery()) {
+            if (rs.next()) {
+                return Optional.of(mapRow(rs));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private String baseSelect() {
+        return """
+                SELECT id, full_name, email, username, password_hash, role, created_at
+                FROM users
+                """;
+    }
+
+    private User mapRow(ResultSet rs) throws SQLException {
         User user = new User();
         user.setId(rs.getLong("id"));
         user.setFullName(rs.getString("full_name"));
         user.setEmail(rs.getString("email"));
         user.setUsername(rs.getString("username"));
-        user.setRole(Role.valueOf(rs.getString("role")));
+        user.setPasswordHash(rs.getString("password_hash"));
+        String role = rs.getString("role");
+        if (role != null) {
+            user.setRole(User.Role.valueOf(role));
+        }
+        Timestamp created = rs.getTimestamp("created_at");
+        if (created != null) {
+            user.setCreatedAt(created.toLocalDateTime());
+        }
         return user;
     }
 }

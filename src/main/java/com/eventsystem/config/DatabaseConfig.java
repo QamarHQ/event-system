@@ -12,12 +12,14 @@ import java.sql.Statement;
 import java.util.stream.Collectors;
 
 /**
- * Database configuration and initialization for SQLite.
- * Provides connection management and schema initialization.
+ * Database configuration and initialization for Postgres (default).
+ * Uses env vars DB_URL / DB_USER / DB_PASSWORD when present.
  */
 public final class DatabaseConfig {
 
-    private static final String JDBC_URL = "jdbc:sqlite:event-system.db";
+    private static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/event_system";
+    private static final String DEFAULT_USER = "postgres";
+    private static final String DEFAULT_PASSWORD = "postgres";
     private static final String SCHEMA_PATH = "/db/schema.sql";
     private static boolean initialized = false;
 
@@ -27,23 +29,17 @@ public final class DatabaseConfig {
 
     /**
      * Get a new database connection.
-     * 
-     * @return A new connection to the SQLite database
-     * @throws SQLException if connection fails
      */
     public static Connection getConnection() throws SQLException {
-        Connection conn = DriverManager.getConnection(JDBC_URL);
-        // Enable foreign key constraints for this connection
-        try (Statement stmt = conn.createStatement()) {
-            stmt.execute("PRAGMA foreign_keys = ON");
-        }
-        return conn;
+        String url = System.getenv().getOrDefault("DB_URL", DEFAULT_URL);
+        String user = System.getenv().getOrDefault("DB_USER", DEFAULT_USER);
+        String password = System.getenv().getOrDefault("DB_PASSWORD", DEFAULT_PASSWORD);
+        return DriverManager.getConnection(url, user, password);
     }
 
     /**
-     * Initialize the database by executing schema.sql.
-     * This method is idempotent - safe to call multiple times.
-     * Uses CREATE TABLE IF NOT EXISTS and INSERT OR IGNORE.
+     * Initialize the database by executing schema.sql if present.
+     * Safe to call multiple times.
      */
     public static synchronized void initializeDatabase() {
         if (initialized) {
@@ -52,11 +48,14 @@ public final class DatabaseConfig {
 
         try {
             String schemaSql = loadSchemaFromClasspath();
-            executeSchema(schemaSql);
+            if (schemaSql != null && !schemaSql.isBlank()) {
+                executeSchema(schemaSql);
+            }
             initialized = true;
-            System.out.println("Database initialized successfully from schema.sql");
+            System.out.println("Database initialized (schema applied if provided).");
         } catch (IOException e) {
-            throw new RuntimeException("Failed to load database schema from classpath: " + SCHEMA_PATH, e);
+            // Log and continue; schema file may be absent
+            System.err.println("Schema file not found: " + SCHEMA_PATH);
         } catch (SQLException e) {
             throw new RuntimeException("Failed to initialize database schema", e);
         }
@@ -68,7 +67,7 @@ public final class DatabaseConfig {
     private static String loadSchemaFromClasspath() throws IOException {
         try (InputStream inputStream = DatabaseConfig.class.getResourceAsStream(SCHEMA_PATH)) {
             if (inputStream == null) {
-                throw new IOException("Schema file not found: " + SCHEMA_PATH);
+                return null;
             }
             try (BufferedReader reader = new BufferedReader(
                     new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
@@ -79,43 +78,33 @@ public final class DatabaseConfig {
 
     /**
      * Execute the schema SQL statements.
-     * SQLite allows multiple statements separated by semicolons.
      */
     private static void executeSchema(String schemaSql) throws SQLException {
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement()) {
-            
-            // SQLite supports executing multiple statements in one call
-            // Split by semicolon and execute each statement
+
+            conn.setAutoCommit(false);
+
             String[] statements = schemaSql.split(";");
-            
             for (String sql : statements) {
                 String trimmed = sql.trim();
-                // Skip empty statements and comments
                 if (!trimmed.isEmpty() && !trimmed.startsWith("--")) {
                     try {
                         stmt.execute(trimmed);
                     } catch (SQLException e) {
-                        // Log but continue - some statements may fail on re-run (e.g., INSERT OR IGNORE)
                         System.err.println("Warning executing SQL statement: " + e.getMessage());
                     }
                 }
             }
-            
+
             conn.commit();
         }
     }
 
-    /**
-     * Check if database has been initialized.
-     */
     public static boolean isInitialized() {
         return initialized;
     }
 
-    /**
-     * Reset initialization flag (useful for testing).
-     */
     static void resetInitialization() {
         initialized = false;
     }

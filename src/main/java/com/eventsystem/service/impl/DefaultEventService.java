@@ -1,9 +1,7 @@
 package com.eventsystem.service.impl;
 
 import com.eventsystem.model.Event;
-import com.eventsystem.model.TicketType;
 import com.eventsystem.repository.EventRepository;
-import com.eventsystem.repository.jdbc.JdbcEventRepository;
 import com.eventsystem.service.EventService;
 
 import java.time.LocalDate;
@@ -31,8 +29,8 @@ public class DefaultEventService implements EventService {
         if (event.getName() == null || event.getName().trim().isEmpty()) {
             throw new IllegalArgumentException("Event name is required");
         }
-        if (event.getEventDate() == null) {
-            throw new IllegalArgumentException("Event date is required");
+        if (event.getStartDateTime() == null) {
+            throw new IllegalArgumentException("Event start date/time is required");
         }
         if (event.getOrganizerId() <= 0) {
             throw new IllegalArgumentException("Organizer ID is required");
@@ -91,18 +89,5 @@ public class DefaultEventService implements EventService {
     @Override
     public List<Event> searchEvents(String query, LocalDate dateFilter) {
         return eventRepository.search(query, dateFilter);
-    }
-
-    @Override
-    public List<TicketType> getTicketTypesForEvent(long eventId) {
-        if (eventId <= 0) {
-            throw new IllegalArgumentException("Invalid event ID");
-        }
-
-        if (eventRepository instanceof JdbcEventRepository) {
-            return ((JdbcEventRepository) eventRepository).findTicketTypesByEventId(eventId);
-        }
-
-        return List.of();
     }
 }
