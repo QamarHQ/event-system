@@ -57,7 +57,12 @@ fi
 
 echo "Detected OS: $OS_NAME, ARCH: $ARCH_NAME -> using javafx.platform=$JAVA_FX_PLATFORM"
 
+#temp jvm options added to reduce "Unsafe/internal-access warnings"
+MAVEN_OPTS="${MAVEN_OPTS:-} --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/sun.misc=ALL-UNNAMED --enable-native-access=javafx.graphics"
+export MAVEN_OPTS
+
 echo "Running: mvn clean javafx:run -Djavafx.platform=$JAVA_FX_PLATFORM"
+echo "(MAVEN_OPTS: ${MAVEN_OPTS})"
 mvn clean javafx:run -Djavafx.platform="$JAVA_FX_PLATFORM"
 
 echo "If you see native library architecture errors (UnsatisfiedLinkError), clear OpenJFX native cache and retry:"
