@@ -4,63 +4,93 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * Purchase model for frontend display - backend team handles persistence details.
+ * Purchase record persisted by repositories and displayed in the UI.
  */
 public class Purchase {
 
     private long id;
-    private long customerId;
+    private long userId;
     private long eventId;
-    private String eventName;
-    private String ticketTypeName;
-    private int quantity;
+    private int quantityGeneral;
+    private int quantityVip;
     private BigDecimal totalAmount;
     private LocalDateTime purchasedAt;
-    private String status;
 
     public Purchase() {
-        // Default constructor for JavaFX
-    }
-
-    public Purchase(String eventName, String ticketTypeName, int quantity, BigDecimal totalAmount, String status) {
-        this.eventName = eventName;
-        this.ticketTypeName = ticketTypeName;
-        this.quantity = quantity;
-        this.totalAmount = totalAmount;
-        this.status = status;
         this.purchasedAt = LocalDateTime.now();
     }
 
-    // Basic getters and setters
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
+    public Purchase(long userId,
+                    long eventId,
+                    int quantityGeneral,
+                    int quantityVip,
+                    BigDecimal totalAmount) {
+        this.userId = userId;
+        this.eventId = eventId;
+        this.quantityGeneral = quantityGeneral;
+        this.quantityVip = quantityVip;
+        this.totalAmount = totalAmount;
+        this.purchasedAt = LocalDateTime.now();
+    }
 
-    public long getCustomerId() { return customerId; }
-    public void setCustomerId(long customerId) { this.customerId = customerId; }
+    public long getId() {
+        return id;
+    }
 
-    public long getEventId() { return eventId; }
-    public void setEventId(long eventId) { this.eventId = eventId; }
+    public void setId(long id) {
+        this.id = id;
+    }
 
-    public String getEventName() { return eventName; }
-    public void setEventName(String eventName) { this.eventName = eventName; }
+    public long getUserId() {
+        return userId;
+    }
 
-    public String getTicketTypeName() { return ticketTypeName; }
-    public void setTicketTypeName(String ticketTypeName) { this.ticketTypeName = ticketTypeName; }
+    public void setUserId(long userId) {
+        this.userId = userId;
+    }
 
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
+    public long getEventId() {
+        return eventId;
+    }
 
-    public BigDecimal getTotalAmount() { return totalAmount; }
-    public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
+    public void setEventId(long eventId) {
+        this.eventId = eventId;
+    }
 
-    public LocalDateTime getPurchasedAt() { return purchasedAt; }
-    public void setPurchasedAt(LocalDateTime purchasedAt) { this.purchasedAt = purchasedAt; }
+    public int getQuantityGeneral() {
+        return quantityGeneral;
+    }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public void setQuantityGeneral(int quantityGeneral) {
+        this.quantityGeneral = quantityGeneral;
+    }
+
+    public int getQuantityVip() {
+        return quantityVip;
+    }
+
+    public void setQuantityVip(int quantityVip) {
+        this.quantityVip = quantityVip;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public LocalDateTime getPurchasedAt() {
+        return purchasedAt;
+    }
+
+    public void setPurchasedAt(LocalDateTime purchasedAt) {
+        this.purchasedAt = purchasedAt;
+    }
 
     @Override
     public String toString() {
-        return eventName + " - " + quantity + "x " + ticketTypeName + " ($" + totalAmount + ")";
+        return "Purchase #" + id + " - event " + eventId + " (" + purchasedAt + ")";
     }
 }
