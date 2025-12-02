@@ -81,7 +81,7 @@ public class AnalyticsController {
             ticketTypeChart.getData().add(series);
 
             transactions.setAll(analyticsService.loadRecentTransactions(eventId));
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             LOGGER.error("Unable to refresh analytics", ex);
         }
     }

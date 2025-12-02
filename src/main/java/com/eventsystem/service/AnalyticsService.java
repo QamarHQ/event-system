@@ -32,4 +32,17 @@ public interface AnalyticsService {
     double getTotalRevenue(long organizerId);
     int getTotalTicketsSold(long organizerId);
     double getAverageTicketPrice(long organizerId);
+    
+    // Adapter methods for controllers (placeholder implementations)
+    default com.eventsystem.dto.EventSalesSummary loadSalesSummary(long eventId) {
+        return new com.eventsystem.dto.EventSalesSummary("Event", 0, 0, 0.0);
+    }
+    
+    default java.util.List<com.eventsystem.dto.SalesByTicketType> loadTicketTypeBreakdown(long eventId) {
+        return new java.util.ArrayList<>();
+    }
+    
+    default java.util.List<com.eventsystem.dto.TransactionRecord> loadRecentTransactions(long eventId) {
+        return new java.util.ArrayList<>();
+    }
 }

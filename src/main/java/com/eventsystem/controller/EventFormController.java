@@ -45,9 +45,14 @@ public class EventFormController {
     private Mode currentMode = Mode.CREATE;
     private MockEvent editingEvent;
     private OrganizerMainController parentController;
+    private com.eventsystem.service.EventService eventService;
     
     public enum Mode {
         CREATE, EDIT
+    }
+
+    public void setEventService(com.eventsystem.service.EventService eventService) {
+        this.eventService = eventService;
     }
 
     @FXML

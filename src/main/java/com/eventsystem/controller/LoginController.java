@@ -1,5 +1,6 @@
 package com.eventsystem.controller;
 
+import com.eventsystem.service.AuthService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -21,6 +22,12 @@ public class LoginController {
     @FXML private Button loginButton;
     @FXML private Hyperlink registerLink;
     @FXML private Label errorLabel;
+
+    private AuthService authService;
+
+    public void setAuthService(AuthService authService) {
+        this.authService = authService;
+    }
 
     @FXML
     public void initialize() {
