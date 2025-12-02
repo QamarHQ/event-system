@@ -1,6 +1,5 @@
 package com.eventsystem.service;
 
-import com.eventsystem.model.Purchase;
 import com.eventsystem.model.Event;
 import com.eventsystem.model.Purchase;
 import com.eventsystem.model.User;
