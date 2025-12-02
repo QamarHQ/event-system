@@ -57,7 +57,7 @@ public class PurchaseHistoryController {
         try {
             List<Purchase> data = purchaseService.getPurchaseHistoryForCustomer(customerId);
             purchases.setAll(data);
-        } catch (SQLException ex) {
+        } catch (Exception ex) {
             LOGGER.error("Unable to load purchase history", ex);
         }
     }

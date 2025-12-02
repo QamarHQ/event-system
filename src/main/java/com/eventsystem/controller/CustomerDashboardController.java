@@ -87,8 +87,8 @@ public class CustomerDashboardController {
             String query = searchField.getText();
             List<Event> data = eventService.searchEvents(query, LocalDate.now());
             events.setAll(data);
-        } catch (SQLException ex) {
-            LOGGER.error("Unable to load events", ex);
+        } catch (Exception ex) {
+            LOGGER.error("Failed to load events", ex);
         }
     }
 }
