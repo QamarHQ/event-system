@@ -1,61 +1,50 @@
-# Event Inventory Management System
+# Event Management System
 
-This repository contains a JavaFX-based skeleton for an event inventory system (UI + services + JDBC repositories). The goal of the repo is to be a clear starting point for frontend and backend work with simple local-run instructions.
+My final project for the programming class. It's a JavaFX app for managing events where organizers can create events and customers can browse and buy tickets.
 
-## Quick run (development)
+## How to Run
 
-Prerequisites: Java (JDK 21 recommended) and Maven.
+You need Java 21 and Maven installed.
 
-From the project root you can use the included helper script which sets helpful JVM flags on macOS:
+Just run this from the project folder:
 
 ```bash
-# make executable (one-time)
 chmod +x run.sh
-
-# run the app (script auto-detects platform)
 ./run.sh
 ```
 
-Notes:
-- The script auto-sets --add-opens and --enable-native-access to reduce internal-access warnings for JavaFX during development.
-- If you hit native library architecture errors, clear the OpenJFX cache and re-run:
+Or if that doesn't work:
 
 ```bash
-rm -rf ~/.openjfx/cache/*
-./run.sh
+mvn clean javafx:run
 ```
 
-If you prefer Maven directly:
+## What it does
 
-```bash
-mvn clean javafx:run -Djavafx.platform=mac-aarch64   # adjust platform flag for your machine
+- **Login/Register** - You can create an account as either a customer or organizer
+- **Customer Side** - Browse events, view details, purchase tickets
+- **Organizer Side** - Create and manage events, view analytics
+
+## Project Structure
+
+```
+src/main/java/com/eventsystem/
+├── EventInventoryApplication.java  (main app)
+├── controller/                     (handles UI logic)
+├── model/                          (data classes)
+├── service/                        (business logic)
+└── repository/                     (database stuff)
+
+src/main/resources/
+├── fxml/                           (UI layouts)
+└── styles/                         (CSS styling)
 ```
 
-## Project layout (high-level)
+## Database
 
-src/main/java/com/eventsystem
-- EventInventoryApplication.java   - JavaFX application entrypoint
-- config/        - View navigation and database configuration
-- controller/    - JavaFX controllers wired to FXML views
-- model/         - Domain POJOs (User, Event, Purchase, etc.)
-- repository/    - Repository interfaces and JDBC implementations
-- service/       - Service interfaces + default implementations
-- util/          - Helpers (validation, password hashing)
+Uses SQLite so everything is stored locally in `data/event_system.db`. The database gets set up automatically when you first run the app.
 
-src/main/resources
-- application.properties  - DB selection and connection settings
-- fxml/                   - FXML scenes (use the *_view.fxml variants)
-- sql/                    - schema.sql for bootstrapping DB
-- styles/                 - CSS for JavaFX
+## Test Accounts
 
-## Local DB and configuration
-- The app uses a local SQLite database by default. The environement variables `DB_URL`, `DB_USER`, and `DB_PASSWORD` can be overridden. 
-- The schema script is at `src/main/resources/db/schema.sql`.
-
-## Support and next steps
-- If you want, I can switch the repo to use SQLite by default for developer convenience.
-- I can also add a short `docs/` directory that maps files to responsibilities.
-
----
-
-The next section of this README and the `docs/` additions explain architecture and file mapping.
+- **Customer:** username: `customer`, password: `password`
+- **Organizer:** username: `organizer`, password: `password`
