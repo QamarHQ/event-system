@@ -1,5 +1,7 @@
 package com.eventsystem.controller;
 
+import com.eventsystem.model.Event;
+import com.eventsystem.config.ServiceRegistry;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -9,11 +11,15 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.web.WebView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 /**
  * Controller for customer_event_details_view.fxml
@@ -27,6 +33,8 @@ public class CustomerEventDetailsController {
     @FXML private Label eventLocationLabel;
     @FXML private Label organizerLabel;
     @FXML private TextArea descriptionArea;
+    @FXML private ImageView eventImageView;
+    @FXML private Label remainingCapacityLabel;
     
     // Map integration
     @FXML private WebView mapWebView;
@@ -106,8 +114,34 @@ public class CustomerEventDetailsController {
             "Gates open at 4:00 PM, first act starts at 6:00 PM."
         );
         
+        // Display remaining capacity (mock - replace with actual calculation)
+        if (remainingCapacityLabel != null) {
+            remainingCapacityLabel.setText("450 tickets remaining");
+        }
+        
+        // Load event image if available (mock - replace with event.getImageUrl())
+        loadEventImage(null);
+        
         // ✅ MapService.loadMapForAddress() available in ServiceRegistry
         loadMapView("Central Park, New York");
+    }
+    
+    private void loadEventImage(String imageUrl) {
+        if (eventImageView != null) {
+            if (imageUrl != null && !imageUrl.isEmpty()) {
+                try {
+                    if (Files.exists(Paths.get(imageUrl))) {
+                        Image image = new Image(Paths.get(imageUrl).toUri().toString());
+                        eventImageView.setImage(image);
+                        return;
+                    }
+                } catch (Exception e) {
+                    System.err.println("Failed to load event image: " + e.getMessage());
+                }
+            }
+            // Show placeholder image or hide ImageView if no image available
+            eventImageView.setVisible(imageUrl != null && !imageUrl.isEmpty());
+        }
     }
     
     private void loadMockTicketTypes() {

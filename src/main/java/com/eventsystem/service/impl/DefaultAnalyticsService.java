@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Default implementation of AnalyticsService.
@@ -121,19 +122,35 @@ public class DefaultAnalyticsService implements AnalyticsService {
     public EventSalesSummary loadSalesSummary(long eventId) {
         List<Purchase> purchases = purchaseRepository.findByEvent(eventId);
 
-        int ticketsSold = purchases.stream()
-                .mapToInt(p -> p.getQuantityGeneral() + p.getQuantityVip())
+        int generalSold = purchases.stream()
+                .mapToInt(Purchase::getQuantityGeneral)
                 .sum();
+        
+        int vipSold = purchases.stream()
+                .mapToInt(Purchase::getQuantityVip)
+                .sum();
+        
+        int ticketsSold = generalSold + vipSold;
 
         BigDecimal revenue = purchases.stream()
                 .map(Purchase::getTotalAmount)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // ✅ Remaining capacity requires event details
-        // Implementation: eventRepository.findById(eventId) to get capacity and calculate remaining
-        int remainingCapacity = 0; 
+        // Calculate remaining capacity from event details
+        int remainingCapacity = 0;
         String eventName = "Event #" + eventId;
+        
+        try {
+            Optional<Event> eventOpt = eventRepository.findById(eventId);
+            if (eventOpt.isPresent()) {
+                Event event = eventOpt.get();
+                eventName = event.getName();
+                remainingCapacity = event.getRemainingCapacity(generalSold, vipSold);
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to load event details for remaining capacity: " + e.getMessage());
+        }
 
         return new EventSalesSummary(eventName, ticketsSold, remainingCapacity, revenue.doubleValue());
     }

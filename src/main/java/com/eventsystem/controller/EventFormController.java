@@ -8,9 +8,18 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.Optional;
 import com.eventsystem.model.Event;
@@ -28,6 +37,9 @@ public class EventFormController {
     @FXML private DatePicker eventDatePicker;
     @FXML private TextField eventLocationField;
     @FXML private TextArea eventDescriptionArea;
+    @FXML private TextField imageUrlField;
+    @FXML private Button browseImageButton;
+    @FXML private ImageView eventImagePreview;
     
     // Ticket types management
     @FXML private TableView<MockTicketType> ticketTypesTableView;
@@ -48,6 +60,7 @@ public class EventFormController {
     private MockEvent editingEvent;
     private OrganizerMainController parentController;
     private com.eventsystem.service.EventService eventService;
+    private String selectedImagePath = null;
     
     public enum Mode {
         CREATE, EDIT
@@ -144,8 +157,29 @@ public class EventFormController {
         eventLocationField.setText("Sample Location"); // ✅ Replace MockEvent with real Event.getLocation()
         eventDescriptionArea.setText("Sample description"); // ✅ Replace MockEvent with real Event.getDescription()
         
+        // Load image if available (would come from real Event.getImageUrl())
+        // selectedImagePath = event.getImageUrl();
+        // if (selectedImagePath != null) {
+        //     imageUrlField.setText(selectedImagePath);
+        //     loadImagePreview(selectedImagePath);
+        // }
+        
         // ✅ Ticket types in ticket_types table - query via repository
         loadSampleTicketTypes();
+    }
+    
+    private void loadImagePreview(String imagePath) {
+        if (imagePath != null && !imagePath.isEmpty() && eventImagePreview != null) {
+            try {
+                Path path = Paths.get(imagePath);
+                if (Files.exists(path)) {
+                    Image image = new Image(path.toUri().toString());
+                    eventImagePreview.setImage(image);
+                }
+            } catch (Exception e) {
+                System.err.println("Failed to load image preview: " + e.getMessage());
+            }
+        }
     }
     
     private void loadSampleTicketTypes() {
@@ -298,8 +332,30 @@ public class EventFormController {
         }
         eventData.setLocation(eventLocationField.getText().trim());
         eventData.setDescription(eventDescriptionArea.getText());
+        eventData.setImageUrl(selectedImagePath);  // Store uploaded image path
 
-        // Ticket types mapping is currently mock-only; prices/capacities could be mapped later
+        // Map ticket types to Event model (using General/VIP from first two ticket types if present)
+        if (!ticketTypesObservableList.isEmpty()) {
+            MockTicketType firstTicket = ticketTypesObservableList.get(0);
+            eventData.setCapacityGeneral(firstTicket.getCapacity());
+            try {
+                String priceStr = firstTicket.getPrice().replace("$", "").trim();
+                eventData.setPriceGeneral(Double.parseDouble(priceStr));
+            } catch (NumberFormatException e) {
+                // Use default if parsing fails
+            }
+            
+            if (ticketTypesObservableList.size() > 1) {
+                MockTicketType secondTicket = ticketTypesObservableList.get(1);
+                eventData.setCapacityVip(secondTicket.getCapacity());
+                try {
+                    String priceStr = secondTicket.getPrice().replace("$", "").trim();
+                    eventData.setPriceVip(Double.parseDouble(priceStr));
+                } catch (NumberFormatException e) {
+                    // Use default if parsing fails
+                }
+            }
+        }
 
         try {
             if (eventService == null) {
@@ -337,6 +393,46 @@ public class EventFormController {
     public void handleCancel(ActionEvent event) {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
         stage.close();
+    }
+
+    @FXML
+    public void handleBrowseImage(ActionEvent event) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Event Image");
+        fileChooser.getExtensionFilters().addAll(
+            new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.gif")
+        );
+        
+        Stage stage = (Stage) browseImageButton.getScene().getWindow();
+        File selectedFile = fileChooser.showOpenDialog(stage);
+        
+        if (selectedFile != null) {
+            try {
+                // Create images directory if it doesn't exist
+                Path imagesDir = Paths.get("data/images");
+                if (!Files.exists(imagesDir)) {
+                    Files.createDirectories(imagesDir);
+                }
+                
+                // Copy file to images directory with unique name
+                String fileName = System.currentTimeMillis() + "_" + selectedFile.getName();
+                Path targetPath = imagesDir.resolve(fileName);
+                Files.copy(selectedFile.toPath(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+                
+                // Store relative path
+                selectedImagePath = "data/images/" + fileName;
+                imageUrlField.setText(selectedImagePath);
+                
+                // Show preview if ImageView is available
+                if (eventImagePreview != null) {
+                    Image image = new Image(targetPath.toUri().toString());
+                    eventImagePreview.setImage(image);
+                }
+                
+            } catch (IOException e) {
+                showAlert("Error", "Failed to save image: " + e.getMessage());
+            }
+        }
     }
     
     private boolean validateFormData() {

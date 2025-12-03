@@ -30,21 +30,25 @@ CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     organizer_id INTEGER NOT NULL,
-    title TEXT NOT NULL,
+    name TEXT NOT NULL,
+    type TEXT,
     description TEXT,
-    category TEXT,
-    event_date TEXT NOT NULL,
-    location_name TEXT,
-    latitude REAL,
-    longitude REAL,
+    location TEXT,
+    start_time TEXT NOT NULL,
+    end_time TEXT,
+    capacity_general INTEGER NOT NULL DEFAULT 0,
+    capacity_vip INTEGER NOT NULL DEFAULT 0,
+    price_general REAL NOT NULL DEFAULT 0.0,
+    price_vip REAL NOT NULL DEFAULT 0.0,
+    image_url TEXT,
     is_active INTEGER NOT NULL DEFAULT 1,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (organizer_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_organizer ON events(organizer_id);
-CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date);
-CREATE INDEX IF NOT EXISTS idx_events_category ON events(category);
+CREATE INDEX IF NOT EXISTS idx_events_start_time ON events(start_time);
+CREATE INDEX IF NOT EXISTS idx_events_type ON events(type);
 CREATE INDEX IF NOT EXISTS idx_events_active ON events(is_active);
 
 -- ============================================================================
@@ -121,17 +125,17 @@ VALUES (3, 'Bob Smith', 'bob@example.com', 'bobsmith',
         '$2a$10$2eDyZtwCtbPMBw8w4KX/b.0NQY5cm8G3ZpD27a2gO.1RtCoXcAhka', 'CUSTOMER');
 
 -- Insert sample events
-INSERT OR IGNORE INTO events (id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active)
-VALUES (1, 1, 'Summer Music Festival', 'A three-day outdoor music festival featuring top artists from around the world', 
-        'Music', '2024-07-15T18:00:00', 'Central Park Amphitheater', 40.7829, -73.9654, 1);
+INSERT OR IGNORE INTO events (id, organizer_id, name, type, description, location, start_time, end_time, capacity_general, capacity_vip, price_general, price_vip, image_url, is_active)
+VALUES (1, 1, 'Summer Music Festival', 'CONCERT', 'A three-day outdoor music festival featuring top artists from around the world', 
+        'Central Park Amphitheater, New York', '2025-07-15T18:00:00', '2025-07-15T23:00:00', 500, 100, 99.99, 299.99, NULL, 1);
 
-INSERT OR IGNORE INTO events (id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active)
-VALUES (2, 1, 'Tech Conference 2024', 'Annual technology conference showcasing the latest innovations in AI and cloud computing',
-        'Technology', '2024-09-20T09:00:00', 'Convention Center Downtown', 40.7589, -73.9851, 1);
+INSERT OR IGNORE INTO events (id, organizer_id, name, type, description, location, start_time, end_time, capacity_general, capacity_vip, price_general, price_vip, image_url, is_active)
+VALUES (2, 1, 'Tech Conference 2024', 'CONFERENCE', 'Annual technology conference showcasing the latest innovations in AI and cloud computing',
+        'Convention Center Downtown', '2025-09-20T09:00:00', '2025-09-20T17:00:00', 200, 50, 299.99, 599.99, NULL, 1);
 
-INSERT OR IGNORE INTO events (id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active)
-VALUES (3, 1, 'Food & Wine Expo', 'Gourmet food tastings and wine pairings from local and international chefs',
-        'Food', '2024-10-05T17:00:00', 'Waterfront Exhibition Hall', 40.7061, -74.0087, 1);
+INSERT OR IGNORE INTO events (id, organizer_id, name, type, description, location, start_time, end_time, capacity_general, capacity_vip, price_general, price_vip, image_url, is_active)
+VALUES (3, 1, 'Food & Wine Expo', 'OTHER', 'Gourmet food tastings and wine pairings from local and international chefs',
+        'Waterfront Exhibition Hall', '2025-10-05T17:00:00', '2025-10-05T21:00:00', 300, 150, 49.99, 149.99, NULL, 1);
 
 -- Insert ticket types for Summer Music Festival
 INSERT OR IGNORE INTO ticket_types (id, event_id, name, price, capacity)

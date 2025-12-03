@@ -23,8 +23,8 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
     public void create(Event event) {
     String sql = """
         INSERT INTO events (organizer_id, name, type, description, location, start_time, end_time,
-                    capacity_general, capacity_vip, price_general, price_vip)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    capacity_general, capacity_vip, price_general, price_vip, image_url)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """;
     try (Connection conn = getConnection();
          PreparedStatement stmt = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
@@ -49,14 +49,14 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
         String sql = """
                 UPDATE events
                 SET organizer_id = ?, name = ?, type = ?, description = ?, location = ?, start_time = ?, end_time = ?,
-                    capacity_general = ?, capacity_vip = ?, price_general = ?, price_vip = ?
+                    capacity_general = ?, capacity_vip = ?, price_general = ?, price_vip = ?, image_url = ?
                 WHERE id = ?
                 """;
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
             bindCommonFields(stmt, event);
-            stmt.setLong(12, event.getId());
+            stmt.setLong(13, event.getId());
             stmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Failed to update event " + event.getId(), e);
@@ -79,7 +79,7 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
     public Optional<Event> findById(long eventId) {
         String sql = """
                 SELECT id, organizer_id, name, type, description, location, start_time, end_time,
-                       capacity_general, capacity_vip, price_general, price_vip
+                       capacity_general, capacity_vip, price_general, price_vip, image_url
                 FROM events WHERE id = ?
                 """;
         try (Connection conn = getConnection();
@@ -100,7 +100,7 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
     public List<Event> findAll() {
         String sql = """
                 SELECT id, organizer_id, name, type, description, location, start_time, end_time,
-                       capacity_general, capacity_vip, price_general, price_vip
+                       capacity_general, capacity_vip, price_general, price_vip, image_url
                 FROM events
                 ORDER BY start_time ASC
                 """;
@@ -111,7 +111,7 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
     public List<Event> findByOrganizer(long organizerId) {
         String sql = """
                 SELECT id, organizer_id, name, type, description, location, start_time, end_time,
-                       capacity_general, capacity_vip, price_general, price_vip
+                       capacity_general, capacity_vip, price_general, price_vip, image_url
                 FROM events
                 WHERE organizer_id = ?
                 ORDER BY start_time ASC
@@ -123,7 +123,7 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
     public List<Event> search(String query, LocalDate dateFilter) {
         StringBuilder sql = new StringBuilder("""
                 SELECT id, organizer_id, name, type, description, location, start_time, end_time,
-                       capacity_general, capacity_vip, price_general, price_vip
+                       capacity_general, capacity_vip, price_general, price_vip, image_url
                 FROM events WHERE 1=1
                 """);
         List<Object> params = new ArrayList<>();
@@ -178,6 +178,7 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
         stmt.setInt(9, event.getCapacityVip());
         stmt.setDouble(10, event.getPriceGeneral());
         stmt.setDouble(11, event.getPriceVip());
+        stmt.setString(12, event.getImageUrl());
     }
 
     private Event mapRow(ResultSet rs) throws SQLException {
@@ -203,6 +204,7 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
         event.setCapacityVip(rs.getInt("capacity_vip"));
         event.setPriceGeneral(rs.getDouble("price_general"));
         event.setPriceVip(rs.getDouble("price_vip"));
+        event.setImageUrl(rs.getString("image_url"));
         return event;
     }
 }

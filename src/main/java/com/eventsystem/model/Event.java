@@ -27,6 +27,7 @@ public class Event {
     private int capacityVip;
     private double priceGeneral;
     private double priceVip;
+    private String imageUrl;  // Path or URL to event image
 
     public Event() {
         // Default constructor for JavaFX / serialization
@@ -42,7 +43,8 @@ public class Event {
                  int capacityGeneral,
                  int capacityVip,
                  double priceGeneral,
-                 double priceVip) {
+                 double priceVip,
+                 String imageUrl) {
         this.organizerId = organizerId;
         this.name = name;
         this.type = type;
@@ -54,6 +56,7 @@ public class Event {
         this.capacityVip = capacityVip;
         this.priceGeneral = priceGeneral;
         this.priceVip = priceVip;
+        this.imageUrl = imageUrl;
     }
 
     public long getId() {
@@ -152,8 +155,35 @@ public class Event {
         this.priceVip = priceVip;
     }
 
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
     public LocalDate getEventDate() {
         return startDateTime != null ? startDateTime.toLocalDate() : null;
+    }
+
+    /**
+     * Calculate total capacity for this event (General + VIP)
+     */
+    public int getTotalCapacity() {
+        return capacityGeneral + capacityVip;
+    }
+
+    /**
+     * Calculate remaining capacity given the number of tickets sold
+     * @param ticketsSoldGeneral number of general tickets sold
+     * @param ticketsSoldVip number of VIP tickets sold
+     * @return total remaining capacity
+     */
+    public int getRemainingCapacity(int ticketsSoldGeneral, int ticketsSoldVip) {
+        int remainingGeneral = Math.max(0, capacityGeneral - ticketsSoldGeneral);
+        int remainingVip = Math.max(0, capacityVip - ticketsSoldVip);
+        return remainingGeneral + remainingVip;
     }
 
     @Override
