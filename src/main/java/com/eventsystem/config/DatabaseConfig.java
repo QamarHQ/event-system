@@ -63,10 +63,34 @@ public final class DatabaseConfig {
     public static Connection getConnection() throws SQLException {
         // Prefer DataSource if configured
         if (dataSource != null) {
-            return dataSource.getConnection();
+            Connection conn = dataSource.getConnection();
+            // Configure SQLite for better concurrency
+            if (dbUrl.startsWith("jdbc:sqlite:")) {
+                configureSQLiteConnection(conn);
+            }
+            return conn;
         }
 
-        return DriverManager.getConnection(dbUrl, dbUser, dbPassword);
+        Connection conn = DriverManager.getConnection(dbUrl, dbUser, dbPassword);
+        // Configure SQLite for better concurrency
+        if (dbUrl.startsWith("jdbc:sqlite:")) {
+            configureSQLiteConnection(conn);
+        }
+        return conn;
+    }
+    
+    /**
+     * Configure SQLite-specific settings for better concurrent access.
+     */
+    private static void configureSQLiteConnection(Connection conn) throws SQLException {
+        try (var stmt = conn.createStatement()) {
+            // Enable WAL mode for better concurrent access
+            stmt.execute("PRAGMA journal_mode=WAL");
+            // Set busy timeout to 30 seconds (retry if locked)
+            stmt.execute("PRAGMA busy_timeout=30000");
+            // Enable foreign keys
+            stmt.execute("PRAGMA foreign_keys=ON");
+        }
     }
 
     /**

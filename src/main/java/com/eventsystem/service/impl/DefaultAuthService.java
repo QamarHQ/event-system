@@ -25,7 +25,7 @@ public class DefaultAuthService implements AuthService {
     @Override
     public boolean authenticate(String username, String password) {
         System.out.println("=== AUTHENTICATE DEBUG ===");
-        System.out.println("Username: " + username);
+        System.out.println("Username/Email: " + username);
         System.out.println("Password length: " + (password != null ? password.length() : "null"));
         
         if (username == null || password == null) {
@@ -33,15 +33,25 @@ public class DefaultAuthService implements AuthService {
             return false;
         }
         
+        // Try to find user by username first
         Optional<User> user = userRepository.findByUsername(username);
+        
+        // If not found by username, try by email
+        if (user.isEmpty() && userRepository instanceof JdbcUserRepository jdbcRepo) {
+            user = jdbcRepo.findByEmail(username);
+            System.out.println("Tried email lookup: " + user.isPresent());
+        }
+        
         System.out.println("User found: " + user.isPresent());
         if (user.isEmpty()) {
-            System.out.println("User not found in database");
+            System.out.println("User not found by username or email");
             return false;
         }
 
         if (userRepository instanceof JdbcUserRepository jdbcRepo) {
-            String hash = jdbcRepo.getPasswordHash(username);
+            // Use the actual username from the found user
+            String actualUsername = user.get().getUsername();
+            String hash = jdbcRepo.getPasswordHash(actualUsername);
             System.out.println("Password hash retrieved: " + (hash != null ? hash.substring(0, 20) + "..." : "null"));
             boolean matches = hash != null && BCrypt.checkpw(password, hash);
             System.out.println("Password matches: " + matches);
@@ -58,7 +68,14 @@ public class DefaultAuthService implements AuthService {
             return null;
         }
 
+        // Try username first
         Optional<User> user = userRepository.findByUsername(username);
+        
+        // If not found, try email
+        if (user.isEmpty() && userRepository instanceof JdbcUserRepository jdbcRepo) {
+            user = jdbcRepo.findByEmail(username);
+        }
+        
         return user.orElse(null);
     }
 
