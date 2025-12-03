@@ -5,6 +5,7 @@ target/
 # Database files
 *.db
 *.sqlite
+data/
 
 # IDE files
 .idea/
@@ -16,6 +17,11 @@ target/
 .mvn/
 mvnw
 mvnw.cmd
+dependency-reduced-pom.xml
 
 # Log files
 *.log
+
+# Build artifacts
+event-system.db
+app.log
