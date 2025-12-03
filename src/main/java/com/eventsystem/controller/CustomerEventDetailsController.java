@@ -290,23 +290,9 @@ public class CustomerEventDetailsController {
     @FXML
     public void handleBack(ActionEvent event) {
         try {
-            // Get the current stage from any available node
-            Stage stage = null;
-            if (event.getSource() instanceof javafx.scene.Node) {
-                stage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
-            }
-            
-            if (stage != null) {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/customer_main_view.fxml"));
-                Parent root = loader.load();
-                
-                Scene scene = new Scene(root);
-                scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
-                stage.setScene(scene);
-                stage.setTitle("Event System - Customer Dashboard");
-                stage.show();
-            }
-        } catch (IOException e) {
+            // Use ViewNavigator to properly navigate back with dependency injection
+            com.eventsystem.config.ViewNavigator.navigateToCustomerDashboard();
+        } catch (Exception e) {
             e.printStackTrace();
             showAlert("Navigation Error", "Could not return to dashboard: " + e.getMessage());
         }
