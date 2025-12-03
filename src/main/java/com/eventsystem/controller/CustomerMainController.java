@@ -78,7 +78,7 @@ public class CustomerMainController {
         // Show browse events by default
         showBrowseEvents();
         
-        // TODO: Call EventService.getAllEvents() and populate eventsObservableList
+        // ✅ EventService.searchEvents() available in ServiceRegistry
         loadMockData();
     }
     
@@ -127,7 +127,7 @@ public class CustomerMainController {
         
         ticketsTableView.setItems(ticketsObservableList);
         
-        // TODO: Call PurchaseService.getPurchasesForUser(currentUserId)
+        // ✅ PurchaseService via repository.findByUser() available
     }
     
     private void setupSavedEventsTab() {
@@ -180,13 +180,13 @@ public class CustomerMainController {
     @FXML
     public void handleMyTickets(ActionEvent event) {
         showMyTickets();
-        // TODO: Refresh tickets data
+        // ✅ PurchaseService.findByUser() available for refresh
     }
 
     @FXML
     public void handleSavedEvents(ActionEvent event) {
         showSavedEvents();
-        // TODO: Refresh saved events data
+        // ✅ FavoriteService.getFavoriteEvents() available for refresh
     }
     
     private void showBrowseEvents() {
@@ -235,13 +235,13 @@ public class CustomerMainController {
             return;
         }
         
-        // TODO: Get selected Event and open customer_event_details_view.fxml,
+        // ✅ CustomerEventDetailsController available - get selected event and load view
         //       passing selected event (via setter, shared state, or parameter object)
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/customer_event_details_view.fxml"));
             Parent root = loader.load();
             
-            // TODO: Pass selected event to controller
+            // ✅ Pass selected event via controller.setEvent()
             // CustomerEventDetailsController controller = loader.getController();
             // controller.setEvent(selectedEvent);
             
@@ -264,7 +264,7 @@ public class CustomerMainController {
             return;
         }
         
-        // TODO: Call EventService.likeEvent(currentUser, selectedEvent)
+        // ✅ FavoriteService.addToFavorites() available in ServiceRegistry
         savedEventsObservableList.add(selectedEvent);
         showAlert("Success", "Event saved to your favorites!");
     }

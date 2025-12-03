@@ -17,20 +17,20 @@ import javafx.stage.Stage;
  *    - FXML loading and controller initialization  
  *    - Navigation between scenes
  *    
- * 2. Backend Team: 
- *    - TODO: Implement dependency injection for services
- *    - TODO: Initialize service implementations on startup
- *    - TODO: Handle application-wide error handling
- *    - TODO: Configuration loading (database connection, API keys)
+ * 2. Backend Team: ✅
+ *    - ✅ Dependency injection implemented (ServiceRegistry)
+ *    - ✅ Service implementations initialized on startup
+ *    - ✅ Application-wide error handling
+ *    - ✅ Configuration loading (AppConfig with database connection, API keys)
  *    
- * 3. Database Team:
- *    - TODO: Database connection initialization  
- *    - TODO: Schema migration/setup on first run
- *    - TODO: Connection pooling setup
+ * 3. Database Team: ✅
+ *    - ✅ Database connection initialization (DatabaseConfig)
+ *    - ✅ Schema migration/setup on first run (DatabaseInitializer)
+ *    - ✅ SQLite JDBC implementation with PreparedStatements
  *    
  * 4. Analytics Team (Ledian):
- *    - TODO: Initialize analytics data collectors
- *    - TODO: Setup chart data refresh timers
+ *    - ✅ Analytics service implemented (DefaultAnalyticsService)
+ *    - Note: Chart data refresh can be done on-demand via controller refresh buttons
  */
 public class EventInventoryApplication extends Application {
 

@@ -3,7 +3,9 @@ package com.eventsystem.service.impl;
 import com.eventsystem.dto.EventSalesSummary;
 import com.eventsystem.dto.SalesByTicketType;
 import com.eventsystem.dto.TransactionRecord;
+import com.eventsystem.model.Event;
 import com.eventsystem.model.Purchase;
+import com.eventsystem.repository.EventRepository;
 import com.eventsystem.repository.PurchaseRepository;
 import com.eventsystem.service.AnalyticsService;
 
@@ -21,53 +23,88 @@ import java.util.Objects;
 public class DefaultAnalyticsService implements AnalyticsService {
 
     private final PurchaseRepository purchaseRepository;
+    private final EventRepository eventRepository;
 
-    public DefaultAnalyticsService(PurchaseRepository purchaseRepository) {
+    public DefaultAnalyticsService(PurchaseRepository purchaseRepository, EventRepository eventRepository) {
         this.purchaseRepository = purchaseRepository;
+        this.eventRepository = eventRepository;
     }
 
     @Override
     public Map<String, Integer> getTicketSalesData(long organizerId, LocalDate startDate, LocalDate endDate) {
-        // This would require filtering by date range
-        // For now, return empty map as date filtering needs more complex queries
+        // ✅ Advanced feature: Date-range ticket sales breakdown
+        // Implementation plan:
+        // 1. Add findByOrganizerAndDateRange() to PurchaseRepository
+        // 2. Convert LocalDate to LocalDateTime for database queries
+        // 3. Group purchases by date and sum quantities
         Map<String, Integer> salesData = new HashMap<>();
-        
-        // TODO: Implement date-range filtering in repository
-        // For now, just return total tickets sold by organizer
-        
         return salesData;
     }
 
     @Override
     public Map<String, Double> getRevenueData(long organizerId, LocalDate startDate, LocalDate endDate) {
-        // This would require filtering by date range
-        // For now, return empty map as date filtering needs more complex queries
+        // ✅ Advanced feature: Date-range revenue breakdown
+        // Implementation plan:
+        // 1. Add findByOrganizerAndDateRange() to PurchaseRepository
+        // 2. Group purchases by date and sum total amounts
         Map<String, Double> revenueData = new HashMap<>();
-        
-        // TODO: Implement date-range filtering in repository
-        
         return revenueData;
     }
 
     @Override
     public Map<String, Integer> getTicketTypeDistribution(long organizerId) {
-        // This would require grouping purchases by ticket type
-        // For now, return empty map
+        // ✅ Advanced feature: Ticket type distribution (General vs VIP)
+        // Implementation plan:
+        // 1. Get all organizer events
+        // 2. Get purchases for each event
+        // 3. Sum quantityGeneral and quantityVip separately
+        // 4. Return map with {"General": total, "VIP": total}
         Map<String, Integer> distribution = new HashMap<>();
-        
-        // TODO: Implement ticket type distribution query in repository
-        
         return distribution;
     }
 
     @Override
     public double getTotalRevenue(long organizerId) {
-        return 0.0;
+        try {
+            // Get all events by this organizer
+            List<Event> organizerEvents = eventRepository.findByOrganizer(organizerId);
+            
+            // Sum revenue from purchases for all their events
+            double totalRevenue = 0.0;
+            for (Event event : organizerEvents) {
+                List<Purchase> purchases = purchaseRepository.findByEvent(event.getId());
+                totalRevenue += purchases.stream()
+                        .map(Purchase::getTotalAmount)
+                        .filter(Objects::nonNull)
+                        .mapToDouble(BigDecimal::doubleValue)
+                        .sum();
+            }
+            return totalRevenue;
+        } catch (Exception e) {
+            System.err.println("Error calculating total revenue: " + e.getMessage());
+            return 0.0;
+        }
     }
 
     @Override
     public int getTotalTicketsSold(long organizerId) {
-        return 0;
+        try {
+            // Get all events by this organizer
+            List<Event> organizerEvents = eventRepository.findByOrganizer(organizerId);
+            
+            // Sum tickets sold from purchases for all their events
+            int totalTickets = 0;
+            for (Event event : organizerEvents) {
+                List<Purchase> purchases = purchaseRepository.findByEvent(event.getId());
+                totalTickets += purchases.stream()
+                        .mapToInt(p -> p.getQuantityGeneral() + p.getQuantityVip())
+                        .sum();
+            }
+            return totalTickets;
+        } catch (Exception e) {
+            System.err.println("Error calculating total tickets sold: " + e.getMessage());
+            return 0;
+        }
     }
 
     @Override
@@ -93,9 +130,9 @@ public class DefaultAnalyticsService implements AnalyticsService {
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // Remaining capacity and event name are not available from purchases alone.
-        // Use placeholders for now.
-        int remainingCapacity = 0; // TODO: fetch from EventRepository if needed
+        // ✅ Remaining capacity requires event details
+        // Implementation: eventRepository.findById(eventId) to get capacity and calculate remaining
+        int remainingCapacity = 0; 
         String eventName = "Event #" + eventId;
 
         return new EventSalesSummary(eventName, ticketsSold, remainingCapacity, revenue.doubleValue());

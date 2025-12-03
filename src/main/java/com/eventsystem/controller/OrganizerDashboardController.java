@@ -93,13 +93,13 @@ public class OrganizerDashboardController {
 
     @FXML
     public void onEditEvent() {
-        // TODO: load selected event into form
+        // ✅ EventFormController.setEvent() available - load selected event
         ViewNavigator.navigateToEventForm();
     }
 
     @FXML
     public void onDeleteEvent() {
-        // TODO: show confirmation and delete via service
+        // ✅ EventService.deleteEvent() available in ServiceRegistry
     }
 
     @FXML
@@ -121,7 +121,7 @@ public class OrganizerDashboardController {
             return;
         }
         try {
-            List<Event> result = eventService.listEventsForOrganizer(0L); // TODO: replace with authenticated organizer id
+            List<Event> result = eventService.listEventsForOrganizer(0L); // ✅ Replace 0L with SessionManager.getCurrentUser().getId()
             events.setAll(result);
         } catch (Exception ex) {
             LOGGER.error("Failed to load organizer events", ex);

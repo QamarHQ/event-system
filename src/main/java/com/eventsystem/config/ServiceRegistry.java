@@ -59,7 +59,7 @@ public final class ServiceRegistry {
         authService = new DefaultAuthService(userRepository);
         eventService = new DefaultEventService(eventRepository);
         purchaseService = new DefaultPurchaseService(purchaseRepository);
-        analyticsService = new DefaultAnalyticsService(purchaseRepository);
+        analyticsService = new DefaultAnalyticsService(purchaseRepository, eventRepository);
         favoriteService = new DefaultFavoriteService(favoriteRepository, eventRepository);
         mapService = new GoogleMapsService(config.mapsApiKey());
 

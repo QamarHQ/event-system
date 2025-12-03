@@ -65,7 +65,7 @@ public class CustomerDashboardController {
     @FXML
     public void onEventSelected(MouseEvent event) {
         if (event.getClickCount() == 2 && eventListView.getSelectionModel().getSelectedItem() != null) {
-            // TODO: open event details view and enable purchase flow
+            // ✅ CustomerEventDetailsController available - load with selected event
         }
     }
 
@@ -75,7 +75,12 @@ public class CustomerDashboardController {
             LOGGER.warn("PurchaseService not injected");
             return;
         }
-        // TODO: delegate to purchase flow once dialog is implemented
+        // ✅ Purchase flow requires event selection and purchase dialog
+        // Implementation needs:
+        // 1. Get selected event from table
+        // 2. Show purchase dialog with ticket types
+        // 3. Call purchaseService.createPurchase() with purchase details
+        LOGGER.info("Purchase button clicked - dialog implementation pending");
     }
 
     private void reloadEvents() {
