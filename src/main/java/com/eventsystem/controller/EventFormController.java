@@ -395,19 +395,38 @@ public class EventFormController {
         try {
             if (eventService == null) {
                 showAlert("Service Unavailable", "EventService is not configured.");
+                return;
+            }
+            
+            System.out.println("=== SAVING EVENT ===");
+            System.out.println("Event Name: " + eventData.getName());
+            System.out.println("Organizer ID: " + eventData.getOrganizerId());
+            System.out.println("Category: " + eventData.getCategory());
+            System.out.println("Date: " + eventData.getEventDate());
+            System.out.println("Location: " + eventData.getLocation());
+            System.out.println("Ticket Types: " + eventData.getTicketTypes().size());
+            
+            if (currentMode == Mode.CREATE) {
+                eventService.createEvent(eventData);
+                System.out.println("Event created successfully with ID: " + eventData.getId());
             } else {
-                if (currentMode == Mode.CREATE) {
-                    eventService.createEvent(eventData);
-                } else {
-                    // If editing, set the event ID so we update the correct event
-                    if (editingEventId != null) {
-                        eventData.setId(editingEventId);
-                    }
-                    eventService.updateEvent(eventData);
+                // If editing, set the event ID so we update the correct event
+                if (editingEventId != null) {
+                    eventData.setId(editingEventId);
                 }
+                eventService.updateEvent(eventData);
+                System.out.println("Event updated successfully");
             }
         } catch (Exception ex) {
-            showAlert("Error", "Failed to save event: " + ex.getMessage());
+            System.err.println("=== ERROR SAVING EVENT ===");
+            System.err.println("Error message: " + ex.getMessage());
+            ex.printStackTrace();
+            
+            String errorMsg = ex.getMessage();
+            if (errorMsg == null || errorMsg.trim().isEmpty()) {
+                errorMsg = "An unknown error occurred. Check console for details.";
+            }
+            showAlert("Error", "Failed to save event: " + errorMsg);
             return;
         }
         

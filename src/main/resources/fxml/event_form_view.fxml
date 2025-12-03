@@ -55,9 +55,9 @@
                     <Label text="Ticket Types" styleClass="section-title" />
                     
                     <HBox spacing="15" alignment="CENTER_LEFT">
-                        <Button text="Add Ticket Type" onAction="#handleAddTicketType" styleClass="primary-button" />
-                        <Button text="Edit Selected" onAction="#handleEditTicketType" styleClass="secondary-button" />
-                        <Button text="Remove Selected" onAction="#handleRemoveTicketType" styleClass="danger-button" />
+                        <Button fx:id="addTicketTypeButton" text="Add Ticket Type" onAction="#handleAddTicketType" styleClass="primary-button" />
+                        <Button fx:id="editTicketTypeButton" text="Edit Selected" onAction="#handleEditTicketType" styleClass="secondary-button" />
+                        <Button fx:id="deleteTicketTypeButton" text="Remove Selected" onAction="#handleRemoveTicketType" styleClass="danger-button" />
                     </HBox>
                     
                     <TableView fx:id="ticketTypesTableView" prefHeight="200">
