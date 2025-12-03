@@ -45,5 +45,11 @@ Uses SQLite so everything is stored locally in `data/event_system.db`. The datab
 
 ## Test Accounts
 
-- **Customer:** username: `customer`, password: `password`
-- **Organizer:** username: `organizer`, password: `password`
+customer: 
+ ---username: customer@gmail.com
+ ---password: 123456
+
+
+admin: 
+ ---username: admin@gmail.com
+ ---password: 123456
