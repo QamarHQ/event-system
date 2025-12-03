@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Minimal Postgres-backed favorites repository.
+ * Minimal JDBC-backed favorites repository (works with SQLite).
  */
 public class JdbcFavoriteRepository extends BaseRepository implements FavoriteRepository {
 

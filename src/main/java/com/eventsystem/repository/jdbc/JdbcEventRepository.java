@@ -15,26 +15,28 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Minimal Postgres-backed event repository aligned with the simplified Event model.
+ * Minimal JDBC-backed event repository aligned with the simplified Event model (works with SQLite).
  */
 public class JdbcEventRepository extends BaseRepository implements EventRepository {
 
     @Override
     public void create(Event event) {
-        String sql = """
-                INSERT INTO events (organizer_id, name, type, description, location, start_time, end_time,
-                                    capacity_general, capacity_vip, price_general, price_vip)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                RETURNING id
-                """;
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+    String sql = """
+        INSERT INTO events (organizer_id, name, type, description, location, start_time, end_time,
+                    capacity_general, capacity_vip, price_general, price_vip)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """;
+    try (Connection conn = getConnection();
+         PreparedStatement stmt = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
 
             bindCommonFields(stmt, event);
 
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    event.setId(rs.getLong(1));
+            int affected = stmt.executeUpdate();
+            if (affected > 0) {
+                try (ResultSet keys = stmt.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        event.setId(keys.getLong(1));
+                    }
                 }
             }
         } catch (SQLException e) {
@@ -126,9 +128,10 @@ public class JdbcEventRepository extends BaseRepository implements EventReposito
                 """);
         List<Object> params = new ArrayList<>();
 
-        if (query != null && !query.isBlank()) {
-            sql.append(" AND (name ILIKE ? OR description ILIKE ? OR location ILIKE ?)");
-            String pattern = "%" + query + "%";
+            if (query != null && !query.isBlank()) {
+            // SQLite doesn't support ILIKE; use lower(...) LIKE for case-insensitive search
+            sql.append(" AND (lower(name) LIKE ? OR lower(description) LIKE ? OR lower(location) LIKE ?)");
+            String pattern = "%" + query.toLowerCase() + "%";
             params.add(pattern);
             params.add(pattern);
             params.add(pattern);

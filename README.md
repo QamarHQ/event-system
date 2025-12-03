@@ -49,8 +49,8 @@ src/main/resources
 - styles/                 - CSS for JavaFX
 
 ## Local DB and configuration
-- The app attempts to initialize a Postgres DB by default if `application.properties` says so. For quick local dev, either start Postgres or switch to SQLite in `application.properties`.
-- The schema script is at `src/main/resources/sql/schema.sql`.
+- The app uses a local SQLite database by default. The environement variables `DB_URL`, `DB_USER`, and `DB_PASSWORD` can be overridden. 
+- The schema script is at `src/main/resources/db/schema.sql`.
 
 ## Support and next steps
 - If you want, I can switch the repo to use SQLite by default for developer convenience.

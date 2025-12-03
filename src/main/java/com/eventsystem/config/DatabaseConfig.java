@@ -9,19 +9,26 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import javax.sql.DataSource;
+
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.util.stream.Collectors;
 
 /**
- * Database configuration and initialization for Postgres (default).
- * Uses env vars DB_URL / DB_USER / DB_PASSWORD when present.
+ * Database configuration and initialization. Defaults to a local SQLite file for
+ * quick developer runs. Uses env vars DB_URL / DB_USER / DB_PASSWORD when present
+ * to override the connection (can point to another JDBC database if desired).
  */
 public final class DatabaseConfig {
 
-    private static String dbUrl = "jdbc:postgresql://localhost:5432/event_system";
-    private static String dbUser = "postgres";
-    private static String dbPassword = "postgres";
+    // default to a local SQLite file for quick developer runs
+    private static String dbUrl = "jdbc:sqlite:./data/event_system.db";
+    private static String dbUser = "";
+    private static String dbPassword = "";
     private static final String SCHEMA_PATH = "/db/schema.sql";
     private static boolean initialized = false;
+    private static HikariDataSource dataSource;
 
     private DatabaseConfig() {
         // Utility class - prevent instantiation
@@ -39,7 +46,39 @@ public final class DatabaseConfig {
      * Get a new database connection.
      */
     public static Connection getConnection() throws SQLException {
+        // Prefer DataSource if configured
+        if (dataSource != null) {
+            return dataSource.getConnection();
+        }
+
         return DriverManager.getConnection(dbUrl, dbUser, dbPassword);
+    }
+
+    /**
+     * Return a DataSource backed by HikariCP. Initializes it lazily.
+     */
+    public static synchronized DataSource getDataSource() {
+        if (dataSource != null) {
+            return dataSource;
+        }
+
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(dbUrl);
+        if (dbUser != null && !dbUser.isBlank()) {
+            config.setUsername(dbUser);
+        }
+        if (dbPassword != null && !dbPassword.isBlank()) {
+            config.setPassword(dbPassword);
+        }
+
+        // reasonable defaults for a desktop app
+        config.setMaximumPoolSize(10);
+        config.setMinimumIdle(1);
+        config.setConnectionTimeout(30000);
+        config.setPoolName("EventSystemPool");
+
+        dataSource = new HikariDataSource(config);
+        return dataSource;
     }
 
     /**
@@ -88,16 +127,26 @@ public final class DatabaseConfig {
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement()) {
 
+            // Debug: show schema content preview
+            if (schemaSql != null) {
+                System.out.println("Loaded schema length: " + schemaSql.length());
+                int previewLen = Math.min(schemaSql.length(), 2000);
+                System.out.println("Schema preview:\n" + schemaSql.substring(0, previewLen));
+            }
+
             conn.setAutoCommit(false);
 
             String[] statements = schemaSql.split(";");
             for (String sql : statements) {
                 String trimmed = sql.trim();
                 if (!trimmed.isEmpty() && !trimmed.startsWith("--")) {
+                    String preview = trimmed.length() > 200 ? trimmed.substring(0, 200) + "..." : trimmed;
+                    System.out.println("Executing SQL preview: " + preview);
                     try {
                         stmt.execute(trimmed);
                     } catch (SQLException e) {
                         System.err.println("Warning executing SQL statement: " + e.getMessage());
+                        System.err.println("Failed SQL preview: " + preview);
                     }
                 }
             }

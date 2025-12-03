@@ -18,9 +18,10 @@ public final class AppConfig {
     }
 
     public static AppConfig load() {
-        String url = envOrDefault("DB_URL", "jdbc:postgresql://localhost:5432/event_system");
-        String user = envOrDefault("DB_USER", "postgres");
-        String password = envOrDefault("DB_PASSWORD", "postgres");
+        // Default to a local SQLite file for developer convenience; can be overridden by env vars.
+        String url = envOrDefault("DB_URL", "jdbc:sqlite:./data/event_system.db");
+        String user = envOrDefault("DB_USER", "");
+        String password = envOrDefault("DB_PASSWORD", "");
         String mapsKey = envOrDefault("MAPS_API_KEY", "REPLACE_WITH_API_KEY");
         return new AppConfig(url, user, password, mapsKey);
     }

@@ -15,19 +15,18 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Minimal Postgres-backed user repository aligned with the simplified User model.
+ * Minimal JDBC-backed user repository aligned with the simplified User model (works with SQLite).
  */
 public class JdbcUserRepository extends BaseRepository implements UserRepository {
 
     @Override
     public void create(User user) {
-        String sql = """
-                INSERT INTO users (full_name, email, username, password_hash, role, created_at)
-                VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-                RETURNING id
-                """;
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+    String sql = """
+        INSERT INTO users (full_name, email, username, password_hash, role, created_at)
+        VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+        """;
+    try (Connection conn = getConnection();
+         PreparedStatement stmt = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, user.getFullName());
             stmt.setString(2, user.getEmail());
@@ -35,9 +34,12 @@ public class JdbcUserRepository extends BaseRepository implements UserRepository
             stmt.setString(4, user.getPasswordHash());
             stmt.setString(5, user.getRole() != null ? user.getRole().name() : null);
 
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    user.setId(rs.getLong(1));
+            int affected = stmt.executeUpdate();
+            if (affected > 0) {
+                try (ResultSet keys = stmt.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        user.setId(keys.getLong(1));
+                    }
                 }
             }
         } catch (SQLException e) {

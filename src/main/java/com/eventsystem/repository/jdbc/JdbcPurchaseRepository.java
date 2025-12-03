@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Minimal Postgres-backed purchase repository aligned with the simplified model.
+ * Minimal JDBC-backed purchase repository aligned with the simplified model (works with SQLite).
  */
 public class JdbcPurchaseRepository extends BaseRepository implements PurchaseRepository {
 
@@ -24,11 +24,10 @@ public class JdbcPurchaseRepository extends BaseRepository implements PurchaseRe
         String sql = """
                 INSERT INTO purchases (user_id, event_id, quantity_general, quantity_vip, total_amount, purchased_at)
                 VALUES (?, ?, ?, ?, ?, ?)
-                RETURNING id
                 """;
 
         try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+             PreparedStatement stmt = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setLong(1, purchase.getUserId());
             stmt.setLong(2, purchase.getEventId());
@@ -38,9 +37,12 @@ public class JdbcPurchaseRepository extends BaseRepository implements PurchaseRe
             stmt.setTimestamp(6, Timestamp.valueOf(
                     purchase.getPurchasedAt() != null ? purchase.getPurchasedAt() : LocalDateTime.now()));
 
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    purchase.setId(rs.getLong(1));
+            int affected = stmt.executeUpdate();
+            if (affected > 0) {
+                try (ResultSet rs = stmt.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        purchase.setId(rs.getLong(1));
+                    }
                 }
             }
         } catch (SQLException e) {
