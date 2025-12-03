@@ -18,7 +18,7 @@ public final class AppConfig {
     }
 
     public static AppConfig load() {
-        // Default to a local SQLite file for developer convenience; can be overridden by env vars.
+        // Default to a local SQLite file 
         String url = envOrDefault("DB_URL", "jdbc:sqlite:./data/event_system.db");
         String user = envOrDefault("DB_USER", "");
         String password = envOrDefault("DB_PASSWORD", "");
