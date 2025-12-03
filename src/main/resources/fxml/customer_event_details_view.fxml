@@ -4,78 +4,90 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.eventsystem.controller.CustomerEventDetailsController" styleClass="root">
-    
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.eventsystem.controller.CustomerEventDetailsController">
     <top>
-        <ToolBar styleClass="toolbar">
-            <Button text="← Back" onAction="#handleBack" styleClass="secondary-button" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Label text="Event Details" styleClass="toolbar-title" />
+        <ToolBar>
+            <Button fx:id="backButton" text="Back" onAction="#handleBack" />
         </ToolBar>
     </top>
     
     <center>
-        <ScrollPane fitToWidth="true" styleClass="scroll-pane">
-            <VBox spacing="20" styleClass="content-container">
+        <ScrollPane fitToWidth="true">
+            <VBox spacing="20">
                 <padding>
-                    <Insets topRightBottomLeft="30" />
+                    <Insets top="20" right="20" bottom="20" left="20" />
                 </padding>
                 
-                <!-- Event Header -->
                 <VBox spacing="10">
-                    <Label fx:id="eventTitleLabel" text="Event Title" styleClass="event-title" />
-                    <Label fx:id="eventTypeLabel" text="Event Type" styleClass="event-subtitle" />
+                    <Label fx:id="eventNameLabel" text="Event Name" />
+                    <Label fx:id="organizerLabel" text="Organizer" />
                 </VBox>
                 
-                <!-- Event Image -->
-                <ImageView fx:id="eventImageView" fitWidth="400" fitHeight="250" preserveRatio="true" 
-                          styleClass="event-image" />
+                <ImageView fx:id="eventImageView" fitWidth="400" fitHeight="250" preserveRatio="true" />
                 
-                <!-- Event Information -->
-                <GridPane hgap="15" vgap="10" styleClass="info-grid">
-                    <Label text="Date:" styleClass="info-label" GridPane.rowIndex="0" GridPane.columnIndex="0" />
-                    <Label fx:id="eventDateLabel" styleClass="info-value" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                <GridPane hgap="15" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="150"/>
+                        <ColumnConstraints/>
+                    </columnConstraints>
                     
-                    <Label text="Location:" styleClass="info-label" GridPane.rowIndex="1" GridPane.columnIndex="0" />
-                    <Label fx:id="eventLocationLabel" styleClass="info-value" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                    <rowConstraints>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                        <RowConstraints/>
+                    </rowConstraints>
                     
-                    <Label text="Remaining Capacity:" styleClass="info-label" GridPane.rowIndex="2" GridPane.columnIndex="0" />
-                    <Label fx:id="remainingCapacityLabel" styleClass="info-value" GridPane.rowIndex="2" GridPane.columnIndex="1" />
-                    
-                    <Label text="Description:" styleClass="info-label" GridPane.rowIndex="3" GridPane.columnIndex="0" />
-                    <Label fx:id="eventDescriptionLabel" wrapText="true" styleClass="info-value" 
-                          GridPane.rowIndex="3" GridPane.columnIndex="1" GridPane.columnSpan="2" />
+                    <children>
+                        <Label text="Date:" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                        <Label fx:id="eventDateLabel" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                        
+                        <Label text="Location:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                        <Label fx:id="eventLocationLabel" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                        
+                        <Label text="Remaining Capacity:" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                        <Label fx:id="remainingCapacityLabel" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                        
+                        <Label text="Description:" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                        <TextArea fx:id="descriptionArea" wrapText="true" editable="false" prefRowCount="3" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+                    </children>
                 </GridPane>
                 
-                <!-- Ticket Purchase Section -->
-                <VBox spacing="15" styleClass="purchase-section">
-                    <Label text="Purchase Tickets" styleClass="section-title" />
+                <Separator />
+                
+                <VBox spacing="15">
+                    <Label text="Purchase Tickets" />
                     
                     <GridPane hgap="15" vgap="10">
-                        <Label text="Ticket Type:" GridPane.rowIndex="0" GridPane.columnIndex="0" />
-                        <ComboBox fx:id="ticketTypeComboBox" promptText="Select ticket type" prefWidth="200" 
-                                 GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field" />
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="100"/>
+                            <ColumnConstraints/>
+                        </columnConstraints>
                         
-                        <Label text="Quantity:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
-                        <Spinner fx:id="quantitySpinner" prefWidth="100" initialValue="1" min="1" max="10" 
-                                GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="form-field" />
+                        <rowConstraints>
+                            <RowConstraints/>
+                            <RowConstraints/>
+                            <RowConstraints/>
+                        </rowConstraints>
                         
-                        <Label text="Total Price:" GridPane.rowIndex="2" GridPane.columnIndex="0" />
-                        <Label fx:id="totalPriceLabel" text="$0.00" styleClass="price-label" 
-                              GridPane.rowIndex="2" GridPane.columnIndex="1" />
+                        <children>
+                            <Label text="Ticket Type:" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                            <ComboBox fx:id="ticketTypeComboBox" prefWidth="200" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+                            
+                            <Label text="Quantity:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                            <Spinner fx:id="quantitySpinner" prefWidth="100" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+                            
+                            <Label text="Total Price:" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                            <Label fx:id="totalPriceLabel" text="0.00"/>
+                        </children>
                     </GridPane>
                     
                     <HBox spacing="15">
-                        <Button fx:id="purchaseButton" text="Purchase Tickets" onAction="#handlePurchaseAction" 
-                               styleClass="primary-button" />
-                        <Button fx:id="viewOnMapButton" text="View on Map" onAction="#handleViewOnMapAction" 
-                               styleClass="secondary-button" />
-                        <Button text="Save Event" onAction="#handleSaveEvent" styleClass="secondary-button" />
+                        <Button fx:id="purchaseButton" text="Purchase Tickets" onAction="#handlePurchaseTickets" />
+                        <Button text="View on Map" onAction="#handleOpenMap" />
+                        <Button text="Save Event" onAction="#handleSaveEvent" />
                     </HBox>
                 </VBox>
-                
-                <Label fx:id="statusLabel" styleClass="status-label" />
             </VBox>
         </ScrollPane>
     </center>
