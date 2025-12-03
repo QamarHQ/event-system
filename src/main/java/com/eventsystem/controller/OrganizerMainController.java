@@ -264,7 +264,7 @@ public class OrganizerMainController {
     // Analytics tab handlers
     @FXML
     public void handleRefreshAnalytics(ActionEvent event) {
-        String selectedEvent = analyticsEventFilter.getValue();
+        // Get filter values (currently using mock data, will integrate with real analytics service)
         LocalDate startDate = analyticsStartDate.getValue();
         LocalDate endDate = analyticsEndDate.getValue();
         
@@ -278,6 +278,7 @@ public class OrganizerMainController {
         showAlert("Success", "Analytics refreshed for selected filters.");
     }
     
+    @SuppressWarnings("unchecked")
     private void loadMockAnalytics() {
         // Mock sales chart data
         XYChart.Series<String, Number> salesSeries = new XYChart.Series<>();

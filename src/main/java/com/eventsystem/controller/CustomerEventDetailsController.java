@@ -1,7 +1,5 @@
 package com.eventsystem.controller;
 
-import com.eventsystem.model.Event;
-import com.eventsystem.config.ServiceRegistry;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;

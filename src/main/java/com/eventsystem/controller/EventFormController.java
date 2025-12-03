@@ -168,6 +168,11 @@ public class EventFormController {
         loadSampleTicketTypes();
     }
     
+    /**
+     * Load image preview when editing existing event with image
+     * Called when real Event model is integrated with imageUrl
+     */
+    @SuppressWarnings("unused")
     private void loadImagePreview(String imagePath) {
         if (imagePath != null && !imagePath.isEmpty() && eventImagePreview != null) {
             try {
