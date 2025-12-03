@@ -4,7 +4,7 @@
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.eventsystem.controller.RegisterController" styleClass="root">
+            fx:controller="com.eventsystem.controller.RegistrationController" styleClass="root">
     <center>
         <VBox alignment="CENTER" spacing="20" maxWidth="450" styleClass="card">
             <padding>
@@ -14,8 +14,8 @@
             <Label text="Create Account" styleClass="title" />
             
             <GridPane hgap="10" vgap="15" alignment="CENTER">
-                <Label text="Username:" GridPane.rowIndex="0" GridPane.columnIndex="0" />
-                <TextField fx:id="usernameField" promptText="Enter username" prefWidth="250" 
+                <Label text="Full Name:" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                <TextField fx:id="fullNameField" promptText="Enter full name" prefWidth="250" 
                           GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="form-field" />
                 
                 <Label text="Email:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
@@ -30,17 +30,16 @@
                 <PasswordField fx:id="confirmPasswordField" promptText="Confirm password" prefWidth="250" 
                               GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field" />
                 
-                <Label text="Role:" GridPane.rowIndex="4" GridPane.columnIndex="0" />
-                <ComboBox fx:id="roleComboBox" prefWidth="250" promptText="Select role" 
-                         GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="form-field" />
+                <Label text="Register as Organizer:" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                <CheckBox fx:id="organizerCheckBox" GridPane.rowIndex="4" GridPane.columnIndex="1" />
             </GridPane>
             
             <Label fx:id="errorLabel" styleClass="error-label" />
             
             <HBox spacing="15" alignment="CENTER">
-                <Button fx:id="registerButton" text="Register" onAction="#handleRegisterButtonAction" 
+                <Button text="Register" onAction="#onRegister" 
                        prefWidth="120" styleClass="primary-button" />
-                <Button text="Back to Login" onAction="#handleBackToLogin" 
+                <Button text="Back to Login" onAction="#onBackToLogin" 
                        prefWidth="120" styleClass="secondary-button" />
             </HBox>
         </VBox>
