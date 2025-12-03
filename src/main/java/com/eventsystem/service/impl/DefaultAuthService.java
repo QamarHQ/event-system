@@ -24,17 +24,28 @@ public class DefaultAuthService implements AuthService {
 
     @Override
     public boolean authenticate(String username, String password) {
+        System.out.println("=== AUTHENTICATE DEBUG ===");
+        System.out.println("Username: " + username);
+        System.out.println("Password length: " + (password != null ? password.length() : "null"));
+        
         if (username == null || password == null) {
+            System.out.println("Username or password is null");
             return false;
         }
+        
         Optional<User> user = userRepository.findByUsername(username);
+        System.out.println("User found: " + user.isPresent());
         if (user.isEmpty()) {
+            System.out.println("User not found in database");
             return false;
         }
 
         if (userRepository instanceof JdbcUserRepository jdbcRepo) {
             String hash = jdbcRepo.getPasswordHash(username);
-            return hash != null && BCrypt.checkpw(password, hash);
+            System.out.println("Password hash retrieved: " + (hash != null ? hash.substring(0, 20) + "..." : "null"));
+            boolean matches = hash != null && BCrypt.checkpw(password, hash);
+            System.out.println("Password matches: " + matches);
+            return matches;
         }
 
         String stored = passwordStore.getOrDefault(username.toLowerCase(), "password");
@@ -53,11 +64,19 @@ public class DefaultAuthService implements AuthService {
 
     @Override
     public boolean registerUser(String fullName, String email, String password, User.Role role) {
+        System.out.println("=== REGISTER DEBUG ===");
+        System.out.println("Full Name: " + fullName);
+        System.out.println("Email: " + email);
+        System.out.println("Password length: " + (password != null ? password.length() : "null"));
+        System.out.println("Role: " + role);
+        
         if (fullName == null || email == null || password == null || role == null) {
+            System.out.println("Registration failed: null parameter");
             return false;
         }
 
         if (userRepository.emailExists(email)) {
+            System.out.println("Registration failed: email exists");
             return false;
         }
 
@@ -72,6 +91,8 @@ public class DefaultAuthService implements AuthService {
             candidate = username + counter;
             counter++;
         }
+        
+        System.out.println("Generated username: " + candidate);
 
         User user = new User();
         user.setFullName(fullName);
@@ -81,12 +102,26 @@ public class DefaultAuthService implements AuthService {
 
         if (userRepository instanceof JdbcUserRepository jdbcRepo) {
             String hash = BCrypt.hashpw(password, BCrypt.gensalt());
+            System.out.println("Generated BCrypt hash: " + hash.substring(0, 20) + "...");
             user.setPasswordHash(hash);
             jdbcRepo.createWithPasswordHash(user, hash);
+            System.out.println("User created in database with ID: " + user.getId());
+            
+            // Verify it was saved correctly
+            Optional<User> savedUser = userRepository.findByUsername(candidate);
+            if (savedUser.isPresent()) {
+                String savedHash = jdbcRepo.getPasswordHash(candidate);
+                System.out.println("Verification - User found: " + savedUser.get().getUsername());
+                System.out.println("Verification - Hash saved: " + (savedHash != null ? savedHash.substring(0, 20) + "..." : "null"));
+                System.out.println("Verification - Password matches: " + BCrypt.checkpw(password, savedHash));
+            } else {
+                System.out.println("WARNING: User not found after creation!");
+            }
         } else {
             userRepository.create(user);
             passwordStore.put(candidate.toLowerCase(), password);
         }
+        System.out.println("Registration successful for: " + candidate);
         return true;
     }
 

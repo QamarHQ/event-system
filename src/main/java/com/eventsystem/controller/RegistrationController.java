@@ -46,54 +46,84 @@ public class RegistrationController {
 
     @FXML
     public void onRegister(ActionEvent event) {
+        System.out.println("=== REGISTRATION CONTROLLER DEBUG ===");
+        System.out.println("onRegister called");
+        
         errorLabel.setText("");
         
         if (authService == null) {
+            System.out.println("ERROR: AuthService is null!");
             errorLabel.setText("Registration unavailable");
             return;
         }
+        
+        System.out.println("AuthService available: " + authService.getClass().getName());
         
         String fullName = fullNameField.getText();
         String email = emailField.getText();
         String password = passwordField.getText();
         String confirmPassword = confirmPasswordField.getText();
         
+        System.out.println("Full Name: " + fullName);
+        System.out.println("Email: " + email);
+        System.out.println("Password length: " + (password != null ? password.length() : 0));
+        System.out.println("Is Organizer: " + organizerCheckBox.isSelected());
+        
         // Validation
         if (fullName == null || fullName.trim().isEmpty()) {
+            System.out.println("Validation failed: Full name is required");
             errorLabel.setText("Full name is required");
             return;
         }
         
         if (email == null || email.trim().isEmpty()) {
+            System.out.println("Validation failed: Email is required");
             errorLabel.setText("Email is required");
             return;
         }
         
         if (!email.contains("@")) {
+            System.out.println("Validation failed: Invalid email");
             errorLabel.setText("Invalid email address");
             return;
         }
         
         if (password == null || password.isEmpty()) {
+            System.out.println("Validation failed: Password is required");
             errorLabel.setText("Password is required");
             return;
         }
         
         if (password.length() < 6) {
+            System.out.println("Validation failed: Password too short");
             errorLabel.setText("Password must be at least 6 characters");
             return;
         }
         
         if (!password.equals(confirmPassword)) {
+            System.out.println("Validation failed: Passwords don't match");
             errorLabel.setText("Passwords do not match");
             return;
         }
         
+        System.out.println("Validation passed, calling authService.register()");
+        
         try {
-            authService.register(fullName.trim(), email.trim(), password, organizerCheckBox.isSelected());
-            LOGGER.info("User registered successfully: {}", email);
-            ViewNavigator.navigateToLogin();
+            boolean success = authService.register(fullName.trim(), email.trim(), password, organizerCheckBox.isSelected());
+            System.out.println("Registration result: " + success);
+            
+            if (success) {
+                LOGGER.info("User registered successfully: {}", email);
+                System.out.println("Navigating to login screen");
+                ViewNavigator.navigateToLogin();
+            } else {
+                System.out.println("Registration returned false");
+                errorLabel.setText("Registration failed. Email may already be in use.");
+            }
         } catch (Exception ex) {
+            System.out.println("Exception during registration: " + ex.getClass().getName());
+            System.out.println("Exception message: " + ex.getMessage());
+            ex.printStackTrace();
             LOGGER.error("Registration failed", ex);
             if (ex.getMessage() != null && ex.getMessage().contains("UNIQUE")) {
                 errorLabel.setText("Email already registered");

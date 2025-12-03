@@ -151,18 +151,41 @@ public final class DatabaseConfig {
 
             conn.setAutoCommit(false);
 
-            String[] statements = schemaSql.split(";");
-            for (String sql : statements) {
-                String trimmed = sql.trim();
-                if (!trimmed.isEmpty() && !trimmed.startsWith("--")) {
-                    String preview = trimmed.length() > 200 ? trimmed.substring(0, 200) + "..." : trimmed;
-                    System.out.println("Executing SQL preview: " + preview);
-                    try {
-                        stmt.execute(trimmed);
-                    } catch (SQLException e) {
-                        System.err.println("Warning executing SQL statement: " + e.getMessage());
-                        System.err.println("Failed SQL preview: " + preview);
+            // Parse SQL statements properly - handle comments and multi-line statements
+            String[] lines = schemaSql.split("\n");
+            StringBuilder currentStatement = new StringBuilder();
+            
+            for (String line : lines) {
+                String trimmedLine = line.trim();
+                
+                // Skip empty lines and comment-only lines
+                if (trimmedLine.isEmpty() || trimmedLine.startsWith("--")) {
+                    continue;
+                }
+                
+                // Remove inline comments
+                int commentIndex = trimmedLine.indexOf("--");
+                if (commentIndex > 0) {
+                    trimmedLine = trimmedLine.substring(0, commentIndex).trim();
+                }
+                
+                currentStatement.append(trimmedLine).append(" ");
+                
+                // Check if statement is complete (ends with semicolon)
+                if (trimmedLine.endsWith(";")) {
+                    String statement = currentStatement.toString().trim();
+                    if (!statement.isEmpty()) {
+                        String preview = statement.length() > 200 ? statement.substring(0, 200) + "..." : statement;
+                        System.out.println("Executing SQL: " + preview);
+                        try {
+                            stmt.execute(statement);
+                        } catch (SQLException e) {
+                            System.err.println("Error executing SQL: " + e.getMessage());
+                            System.err.println("Failed SQL: " + preview);
+                            // Don't throw - continue with other statements
+                        }
                     }
+                    currentStatement.setLength(0); // Clear for next statement
                 }
             }
 

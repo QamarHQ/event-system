@@ -108,17 +108,17 @@ CREATE INDEX IF NOT EXISTS idx_favorites_event ON favorites(event_id);
 -- Insert organizer user (password: "organizer123" hashed with BCrypt)
 INSERT OR IGNORE INTO users (id, full_name, email, username, password_hash, role)
 VALUES (1, 'John Organizer', 'organizer@events.com', 'organizer',
-        '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ORGANIZER');
+        '$2a$10$7viwV2VTOZqlPlfKfipstuD0escbGQ51adRjDS7exKeBZKbxdULFy', 'ORGANIZER');
 
 -- Insert customer user (password: "customer123" hashed with BCrypt)
 INSERT OR IGNORE INTO users (id, full_name, email, username, password_hash, role)
 VALUES (2, 'Jane Customer', 'customer@events.com', 'customer',
-        '$2a$10$3ZhFPkNpqoL8bEq1K6VWZeU5JUg0xOzXXxPsSkBm1q2WBg.1w7IZq', 'CUSTOMER');
+        '$2a$10$2eDyZtwCtbPMBw8w4KX/b.0NQY5cm8G3ZpD27a2gO.1RtCoXcAhka', 'CUSTOMER');
 
 -- Insert additional customer for testing
 INSERT OR IGNORE INTO users (id, full_name, email, username, password_hash, role)
 VALUES (3, 'Bob Smith', 'bob@example.com', 'bobsmith',
-        '$2a$10$3ZhFPkNpqoL8bEq1K6VWZeU5JUg0xOzXXxPsSkBm1q2WBg.1w7IZq', 'CUSTOMER');
+        '$2a$10$2eDyZtwCtbPMBw8w4KX/b.0NQY5cm8G3ZpD27a2gO.1RtCoXcAhka', 'CUSTOMER');
 
 -- Insert sample events
 INSERT OR IGNORE INTO events (id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active)

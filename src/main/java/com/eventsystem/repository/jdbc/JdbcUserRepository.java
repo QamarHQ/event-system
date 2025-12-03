@@ -21,6 +21,11 @@ public class JdbcUserRepository extends BaseRepository implements UserRepository
 
     @Override
     public void create(User user) {
+    System.out.println("=== JdbcUserRepository.create() CALLED ===");
+    System.out.println("Creating user: " + user.getEmail());
+    System.out.println("Username: " + user.getUsername());
+    System.out.println("Password hash: " + (user.getPasswordHash() != null ? user.getPasswordHash().substring(0, 20) + "..." : "null"));
+    
     String sql = """
         INSERT INTO users (full_name, email, username, password_hash, role, created_at)
         VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -28,21 +33,44 @@ public class JdbcUserRepository extends BaseRepository implements UserRepository
     try (Connection conn = getConnection();
          PreparedStatement stmt = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
 
+            System.out.println("Database connection URL: " + conn.getMetaData().getURL());
+            
             stmt.setString(1, user.getFullName());
             stmt.setString(2, user.getEmail());
             stmt.setString(3, user.getUsername());
             stmt.setString(4, user.getPasswordHash());
             stmt.setString(5, user.getRole() != null ? user.getRole().name() : null);
 
+            System.out.println("Executing INSERT statement...");
             int affected = stmt.executeUpdate();
+            System.out.println("Rows affected: " + affected);
+            
             if (affected > 0) {
                 try (ResultSet keys = stmt.getGeneratedKeys()) {
                     if (keys.next()) {
                         user.setId(keys.getLong(1));
+                        System.out.println("Generated user ID: " + user.getId());
                     }
                 }
             }
+            
+            // Verify the user was saved
+            System.out.println("Verifying user was saved...");
+            String verifySQL = "SELECT COUNT(*) FROM users WHERE username = ?";
+            try (PreparedStatement verifyStmt = conn.prepareStatement(verifySQL)) {
+                verifyStmt.setString(1, user.getUsername());
+                try (ResultSet rs = verifyStmt.executeQuery()) {
+                    if (rs.next()) {
+                        int count = rs.getInt(1);
+                        System.out.println("Verification: Found " + count + " user(s) with username '" + user.getUsername() + "'");
+                    }
+                }
+            }
+            
+            System.out.println("=== User create() completed successfully ===");
         } catch (SQLException e) {
+            System.err.println("SQLException during user creation: " + e.getMessage());
+            e.printStackTrace();
             throw new RuntimeException("Failed to create user " + user.getEmail(), e);
         }
     }
