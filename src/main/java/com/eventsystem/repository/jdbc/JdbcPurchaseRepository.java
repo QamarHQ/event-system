@@ -22,7 +22,11 @@ public class JdbcPurchaseRepository implements PurchaseRepository {
         "INSERT INTO purchases (user_id, event_id, ticket_type_id, quantity, total_price, purchase_time, status) VALUES (?, ?, ?, ?, ?, ?, ?)";
     
     private static final String SELECT_BY_USER = 
-        "SELECT id, user_id, event_id, ticket_type_id, quantity, total_price, purchase_time, status FROM purchases WHERE user_id = ? ORDER BY purchase_time DESC";
+        "SELECT p.id, p.user_id, p.event_id, p.ticket_type_id, p.quantity, p.total_price, p.purchase_time, p.status " +
+        "FROM purchases p " +
+        "INNER JOIN events e ON p.event_id = e.id " +
+        "WHERE p.user_id = ? AND e.is_active = 1 " +
+        "ORDER BY p.purchase_time DESC";
     
     private static final String SELECT_BY_EVENT = 
         "SELECT id, user_id, event_id, ticket_type_id, quantity, total_price, purchase_time, status FROM purchases WHERE event_id = ? ORDER BY purchase_time DESC";

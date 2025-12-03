@@ -130,13 +130,44 @@ public class OrganizerDashboardController {
 
     @FXML
     public void onEditEvent() {
-        // ✅ EventFormController.setEvent() available - load selected event
-        ViewNavigator.navigateToEventForm();
+        Event selectedEvent = eventsTable.getSelectionModel().getSelectedItem();
+        if (selectedEvent == null) {
+            showAlert("No Selection", "Please select an event to edit.");
+            return;
+        }
+        
+        System.out.println("Editing event: " + selectedEvent.getName());
+        ViewNavigator.navigateToEventFormWithEvent(selectedEvent);
     }
 
     @FXML
     public void onDeleteEvent() {
-        // ✅ EventService.deleteEvent() available in ServiceRegistry
+        Event selectedEvent = eventsTable.getSelectionModel().getSelectedItem();
+        if (selectedEvent == null) {
+            showAlert("No Selection", "Please select an event to delete.");
+            return;
+        }
+        
+        // Show confirmation dialog
+        javafx.scene.control.Alert confirmAlert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.CONFIRMATION);
+        confirmAlert.setTitle("Confirm Delete");
+        confirmAlert.setHeaderText("Delete Event");
+        confirmAlert.setContentText("Are you sure you want to delete '" + selectedEvent.getName() + "'? This action cannot be undone.");
+        
+        confirmAlert.showAndWait().ifPresent(response -> {
+            if (response == javafx.scene.control.ButtonType.OK) {
+                try {
+                    eventService.deleteEvent(selectedEvent.getId());
+                    System.out.println("Event deleted: " + selectedEvent.getName());
+                    loadEvents(); // Refresh the list
+                    showAlert("Success", "Event deleted successfully.");
+                } catch (Exception e) {
+                    System.err.println("Error deleting event: " + e.getMessage());
+                    e.printStackTrace();
+                    showAlert("Error", "Failed to delete event: " + e.getMessage());
+                }
+            }
+        });
     }
 
     @FXML
@@ -222,5 +253,16 @@ public class OrganizerDashboardController {
     @FXML
     public void handleLogout(ActionEvent event) {
         ViewNavigator.navigateToLogin();
+    }
+
+    /**
+     * Display an alert dialog to the user.
+     */
+    private void showAlert(String title, String message) {
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }

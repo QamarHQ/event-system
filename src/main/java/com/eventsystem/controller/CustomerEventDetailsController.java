@@ -1,5 +1,6 @@
 package com.eventsystem.controller;
 
+import com.eventsystem.model.Event;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -44,13 +45,16 @@ public class CustomerEventDetailsController {
     @FXML private TableColumn<MockTicketType, String> availabilityColumn;
     
     // Purchase controls
-    @FXML private ComboBox<MockTicketType> ticketTypeCombo;
+    @FXML private ComboBox<MockTicketType> ticketTypeComboBox;
     @FXML private Spinner<Integer> quantitySpinner;
     @FXML private Label totalPriceLabel;
     @FXML private Button purchaseButton;
     @FXML private Button backButton;
 
     private final ObservableList<MockTicketType> ticketTypesObservableList = FXCollections.observableArrayList();
+    
+    // Real event data passed from customer dashboard
+    private Event currentEventData;
     
     // ✅ MockEvent currently used - replace with real Event from ServiceRegistry.eventService()
     private MockEvent currentEvent;
@@ -76,15 +80,15 @@ public class CustomerEventDetailsController {
         quantitySpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 20, 1));
         
         // Bind ticket type combo to table data
-        ticketTypeCombo.setItems(ticketTypesObservableList);
+        ticketTypeComboBox.setItems(ticketTypesObservableList);
         
         // Listen for quantity and ticket type changes to update total price
         quantitySpinner.valueProperty().addListener((obs, oldVal, newVal) -> updateTotalPrice());
-        ticketTypeCombo.valueProperty().addListener((obs, oldVal, newVal) -> updateTotalPrice());
+        ticketTypeComboBox.valueProperty().addListener((obs, oldVal, newVal) -> updateTotalPrice());
     }
     
     private void updateTotalPrice() {
-        MockTicketType selectedType = ticketTypeCombo.getSelectionModel().getSelectedItem();
+        MockTicketType selectedType = ticketTypeComboBox.getSelectionModel().getSelectedItem();
         int quantity = quantitySpinner.getValue();
         
         if (selectedType != null) {
@@ -172,7 +176,7 @@ public class CustomerEventDetailsController {
 
     @FXML
     public void handlePurchaseTickets(ActionEvent event) {
-        MockTicketType selectedType = ticketTypeCombo.getSelectionModel().getSelectedItem();
+        MockTicketType selectedType = ticketTypeComboBox.getSelectionModel().getSelectedItem();
         int quantity = quantitySpinner.getValue();
         
         if (selectedType == null) {
@@ -215,7 +219,7 @@ public class CustomerEventDetailsController {
         successDialog.showAndWait();
         
         // Reset purchase form
-        ticketTypeCombo.getSelectionModel().clearSelection();
+        ticketTypeComboBox.getSelectionModel().clearSelection();
         quantitySpinner.getValueFactory().setValue(1);
         updateTotalPrice();
     }
@@ -265,6 +269,17 @@ public class CustomerEventDetailsController {
             showAlert("Navigation Error", "Could not open map: " + e.getMessage());
         }
     }
+    
+    // Alias methods for FXML compatibility
+    @FXML
+    public void handlePurchaseAction(ActionEvent event) {
+        handlePurchaseTickets(event);
+    }
+    
+    @FXML
+    public void handleViewOnMapAction(ActionEvent event) {
+        handleOpenMap(event);
+    }
 
     @FXML
     public void handleBack(ActionEvent event) {
@@ -288,6 +303,46 @@ public class CustomerEventDetailsController {
         this.currentEvent = event;
         // ✅ Replace mock data loading with EventService.findById()
         loadEventData();
+    }
+    
+    // Method to set real event data from customer dashboard
+    public void setEventData(Event event) {
+        this.currentEventData = event;
+        loadRealEventData();
+    }
+    
+    private void loadRealEventData() {
+        if (currentEventData == null) return;
+        
+        // Display event details from real Event object - using available FXML fields
+        // FXML has: eventTitleLabel, eventTypeLabel, eventDateLabel, eventLocationLabel, 
+        // remainingCapacityLabel, eventDescriptionLabel, eventImageView
+        
+        // Note: Some fields from controller (eventNameLabel, organizerLabel, descriptionArea) 
+        // don't exist in this FXML - they're from a different view
+        // We'll only set the fields that actually exist
+        
+        if (eventDateLabel != null) {
+            eventDateLabel.setText(currentEventData.getEventDate() != null ? currentEventData.getEventDate().toString() : "Date TBD");
+        }
+        
+        if (eventLocationLabel != null) {
+            eventLocationLabel.setText(currentEventData.getLocation() != null ? currentEventData.getLocation() : "Location TBD");
+        }
+        
+        if (remainingCapacityLabel != null) {
+            remainingCapacityLabel.setText("Check ticket types for availability");
+        }
+        
+        // Load event image if available
+        if (eventImageView != null) {
+            loadEventImage(null);
+        }
+        
+        // Load map view with event location
+        if (currentEventData.getLocation() != null) {
+            loadMapView(currentEventData.getLocation());
+        }
     }
     
     private void loadEventData() {

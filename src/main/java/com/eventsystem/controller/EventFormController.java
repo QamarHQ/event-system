@@ -60,6 +60,7 @@ public class EventFormController {
     private final ObservableList<MockTicketType> ticketTypesObservableList = FXCollections.observableArrayList();
     private Mode currentMode = Mode.CREATE;
     private MockEvent editingEvent;
+    private Long editingEventId = null;  // Store the real event ID when editing
     private OrganizerMainController parentController;
     private com.eventsystem.service.EventService eventService;
     private String selectedImagePath = null;
@@ -70,6 +71,24 @@ public class EventFormController {
 
     public void setEventService(com.eventsystem.service.EventService eventService) {
         this.eventService = eventService;
+    }
+
+    /**
+     * Set event data for editing mode.
+     * Called by ViewNavigator when editing an existing event.
+     */
+    public void setEventForEditing(Event event) {
+        if (event == null) {
+            return;
+        }
+        this.currentMode = Mode.EDIT;
+        this.editingEventId = event.getId();
+        populateForm(event);
+        
+        // Update button text
+        if (saveButton != null) {
+            saveButton.setText("Update Event");
+        }
     }
 
     @FXML
@@ -388,9 +407,9 @@ public class EventFormController {
                 if (currentMode == Mode.CREATE) {
                     eventService.createEvent(eventData);
                 } else {
-                    // If editing, preserve the id from the editingEvent mock when present
-                    if (editingEvent != null) {
-                        // Attempt to parse id from mock if it encodes one; otherwise leave id unset
+                    // If editing, set the event ID so we update the correct event
+                    if (editingEventId != null) {
+                        eventData.setId(editingEventId);
                     }
                     eventService.updateEvent(eventData);
                 }

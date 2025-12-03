@@ -55,6 +55,41 @@ public final class ViewNavigator {
     public static void navigateToEventForm() {
         navigate("/fxml/event_form_view.fxml", 600, 900);
     }
+    
+    public static void navigateToEventFormWithEvent(com.eventsystem.model.Event event) {
+        System.out.println("=== NAVIGATE TO EVENT FORM WITH EVENT ===");
+        System.out.println("Event: " + event.getName());
+        
+        try {
+            FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(ViewNavigator.class.getResource("/fxml/event_form_view.fxml")));
+            loader.setControllerFactory(ViewNavigator::resolveController);
+            Parent root = loader.load();
+            
+            // Get controller and set the event data
+            Object controller = loader.getController();
+            if (controller != null) {
+                ControllerInjector.injectDependencies(controller);
+                
+                // Set event data on EventFormController
+                if (controller instanceof com.eventsystem.controller.EventFormController) {
+                    ((com.eventsystem.controller.EventFormController) controller).setEventForEditing(event);
+                    System.out.println("Event set on EventFormController for editing");
+                }
+            }
+            
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(Objects.requireNonNull(ViewNavigator.class.getResource("/styles/app.css")).toExternalForm());
+            primaryStage.setScene(scene);
+            primaryStage.setHeight(600);
+            primaryStage.setWidth(900);
+            primaryStage.setTitle("Edit Event - " + event.getName());
+            primaryStage.show();
+            System.out.println("Event form displayed with event data");
+        } catch (Exception e) {
+            System.err.println("Error navigating to event form with event: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 
     public static void navigateToAnalytics() {
         navigate("/fxml/analytics.fxml", 720, 1280);

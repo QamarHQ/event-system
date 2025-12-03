@@ -341,29 +341,47 @@ public class CustomerMainController {
 
     @FXML
     public void handleViewDetails(ActionEvent event) {
+        System.out.println("=== VIEW DETAILS CLICKED ===");
         Event selectedEvent = eventsTableView.getSelectionModel().getSelectedItem();
+        System.out.println("Selected event: " + selectedEvent);
+        
         if (selectedEvent == null) {
+            System.out.println("No event selected");
             showAlert("No Selection", "Please select an event to view details.");
             return;
         }
         
-        // ✅ CustomerEventDetailsController available - get selected event and load view
-        //       passing selected event (via setter, shared state, or parameter object)
+        System.out.println("Event name: " + selectedEvent.getName());
+        System.out.println("Loading FXML: /fxml/customer_event_details_view.fxml");
+        
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/customer_event_details_view.fxml"));
-            Parent root = loader.load();
+            System.out.println("FXMLLoader created");
             
-            // ✅ Pass selected event via controller.setEvent()
-            // CustomerEventDetailsController controller = loader.getController();
-            // controller.setEvent(selectedEvent);
+            Parent root = loader.load();
+            System.out.println("FXML loaded successfully");
+            
+            // Pass selected event to details controller
+            CustomerEventDetailsController controller = loader.getController();
+            System.out.println("Got controller: " + controller);
+            
+            controller.setEventData(selectedEvent);
+            System.out.println("Event data set on controller");
             
             Stage stage = (Stage) viewDetailsButton.getScene().getWindow();
             Scene scene = new Scene(root);
             scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
             stage.setScene(scene);
-            stage.setTitle("Event Details");
+            stage.setTitle("Event Details - " + selectedEvent.getName());
             stage.show();
+            System.out.println("View details page displayed");
         } catch (IOException e) {
+            System.out.println("ERROR loading FXML: " + e.getMessage());
+            e.printStackTrace();
+            showAlert("Navigation Error", "Could not open event details: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("ERROR: " + e.getMessage());
+            e.printStackTrace();
             showAlert("Navigation Error", "Could not open event details: " + e.getMessage());
         }
     }
