@@ -22,11 +22,13 @@ public final class ControllerInjector {
             return;
         }
 
+        System.out.println("=== INJECTING DEPENDENCIES FOR: " + controller.getClass().getSimpleName() + " ===");
         LOGGER.info("Injecting dependencies for: {}", controller.getClass().getSimpleName());
 
         if (controller instanceof LoginController) {
             LoginController lc = (LoginController) controller;
             AuthService service = ServiceRegistry.authService();
+            System.out.println("Injecting AuthService into LoginController: " + service);
             LOGGER.info("AuthService for LoginController: {}", service);
             lc.setAuthService(service);
         } else if (controller instanceof RegistrationController) {

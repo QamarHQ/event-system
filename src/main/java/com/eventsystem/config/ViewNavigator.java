@@ -77,6 +77,12 @@ public final class ViewNavigator {
             Parent root = loader.load();
             System.out.println("FXML loaded successfully");
             
+            // Inject dependencies into controller even if it was created by fx:controller
+            Object controller = loader.getController();
+            if (controller != null) {
+                ControllerInjector.injectDependencies(controller);
+            }
+            
             Scene scene = new Scene(root, width, height);
             scene.getStylesheets().add(Objects.requireNonNull(ViewNavigator.class.getResource("/styles/app.css")).toExternalForm());
             primaryStage.setScene(scene);
