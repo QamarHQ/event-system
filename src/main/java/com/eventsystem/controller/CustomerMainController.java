@@ -1,6 +1,7 @@
 package com.eventsystem.controller;
 
 import com.eventsystem.config.SessionManager;
+import com.eventsystem.config.ViewNavigator;
 import com.eventsystem.model.Event;
 import com.eventsystem.model.Purchase;
 import com.eventsystem.model.User;
@@ -482,19 +483,8 @@ public class CustomerMainController {
 
     @FXML
     public void handleLogout(ActionEvent event) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login_view.fxml"));
-            Parent root = loader.load();
-            
-            Stage stage = (Stage) browseEventsButton.getScene().getWindow();
-            Scene scene = new Scene(root);
-            scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
-            stage.setScene(scene);
-            stage.setTitle("Login");
-            stage.show();
-        } catch (IOException e) {
-            showAlert("Navigation Error", "Could not logout: " + e.getMessage());
-        }
+        SessionManager.logout();
+        ViewNavigator.navigateToLogin();
     }
     
     // Removed loadMockData() - now using real events from database via EventService
