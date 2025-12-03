@@ -1,6 +1,7 @@
 package com.eventsystem.config;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -32,6 +33,20 @@ public final class DatabaseConfig {
 
     private DatabaseConfig() {
         // Utility class - prevent instantiation
+    }
+    
+    static {
+        // Ensure data directory exists on class load
+        ensureDataDirectoryExists();
+    }
+    
+    private static void ensureDataDirectoryExists() {
+        File dataDir = new File("./data");
+        if (!dataDir.exists()) {
+            if (dataDir.mkdirs()) {
+                System.out.println("Created data directory: " + dataDir.getAbsolutePath());
+            }
+        }
     }
 
     public static void configure(AppConfig config) {
