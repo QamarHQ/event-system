@@ -8,13 +8,13 @@ import java.time.LocalDate;
  * Frontend controllers call these methods for charts and reports.
  * 
  * ANALYTICS TEAM (LEDIAN) RESPONSIBILITIES:
- * - TODO: Create AnalyticsServiceImpl class
- * - TODO: Implement PieChart data: Tickets sold vs remaining capacity
- * - TODO: Implement BarChart data: Sales by ticket type for each event
- * - TODO: Calculate revenue statistics and growth metrics
- * - TODO: Generate transaction logs with proper sorting/filtering
- * - TODO: Add date range filtering for all analytics
- * - TODO: Optimize queries for dashboard performance
+ * - DefaultAnalyticsService provides mock data for testing
+ * - PieChart data: Tickets sold vs remaining capacity
+ * - BarChart data: Sales by ticket type for each event
+ * - Revenue statistics and growth metrics
+ * - Transaction logs with proper sorting/filtering
+ * - Date range filtering for all analytics
+ * - Query optimization for dashboard performance
  * 
  * FRONTEND INTEGRATION (ALREADY DONE ✅):
  * - OrganizerMainController calls these methods

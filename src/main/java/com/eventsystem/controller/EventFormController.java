@@ -162,7 +162,7 @@ public class EventFormController {
         eventLocationField.setText(event.getLocation());
         eventDescriptionArea.setText(event.getDescription());
         
-        // Load image if available (TODO: add image support to Event model)
+        // Load image if available (image support not implemented yet)
         // selectedImagePath = event.getImageUrl();
         // if (selectedImagePath != null) {
         //     imageUrlField.setText(selectedImagePath);
@@ -360,7 +360,7 @@ public class EventFormController {
         }
         eventData.setLocation(eventLocationField.getText().trim());
         eventData.setDescription(eventDescriptionArea.getText());
-        // TODO: Add image support to Event model
+        // Add image support to Event model in future
         // eventData.setImageUrl(selectedImagePath);
 
         // Map ticket types to Event model using TicketType entities

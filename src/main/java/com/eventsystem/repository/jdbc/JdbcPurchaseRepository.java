@@ -34,7 +34,7 @@ public class JdbcPurchaseRepository implements PurchaseRepository {
             
             statement.setLong(1, purchase.getCustomerId());
             statement.setLong(2, purchase.getEventId());
-            statement.setLong(3, 1); // TODO: Get actual ticket_type_id from ticketTypeName
+            statement.setLong(3, getTicketTypeId(purchase.getEventId(), purchase.getTicketTypeName()));
             statement.setInt(4, purchase.getQuantity());
             statement.setBigDecimal(5, purchase.getTotalAmount());
             statement.setString(6, purchase.getPurchasedAt() != null ? 
@@ -149,10 +149,70 @@ public class JdbcPurchaseRepository implements PurchaseRepository {
             purchase.setPurchasedAt(LocalDateTime.parse(purchaseTimeStr));
         }
         
-        // TODO: Load ticket type name and event name for display
-        purchase.setTicketTypeName("General"); // Placeholder
-        purchase.setEventName("Event"); // Placeholder
+        // Load ticket type and event names for display
+        loadTicketTypeAndEventNames(purchase, resultSet.getLong("ticket_type_id"), resultSet.getLong("event_id"));
         
         return purchase;
+    }
+
+    /**
+     * Get ticket type ID by event and ticket type name
+     */
+    private long getTicketTypeId(long eventId, String ticketTypeName) {
+        String sql = "SELECT id FROM ticket_types WHERE event_id = ? AND name = ?";
+        
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            
+            statement.setLong(1, eventId);
+            statement.setString(2, ticketTypeName != null ? ticketTypeName : "General");
+            
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getLong("id");
+                }
+            }
+        } catch (SQLException e) {
+            logger.warn("Error finding ticket type ID, using fallback: {}", e.getMessage());
+        }
+        
+        return 1; // Fallback to first ticket type
+    }
+
+    /**
+     * Load ticket type and event names for display
+     */
+    private void loadTicketTypeAndEventNames(Purchase purchase, long ticketTypeId, long eventId) {
+        // Load ticket type name
+        String ticketTypeSql = "SELECT name FROM ticket_types WHERE id = ?";
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(ticketTypeSql)) {
+            
+            statement.setLong(1, ticketTypeId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    purchase.setTicketTypeName(resultSet.getString("name"));
+                }
+            }
+        } catch (SQLException e) {
+            logger.warn("Error loading ticket type name: {}", e.getMessage());
+            purchase.setTicketTypeName("General");
+        }
+
+        // Load event name
+        String eventSql = "SELECT title FROM events WHERE id = ?";
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(eventSql)) {
+            
+            statement.setLong(1, eventId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    purchase.setEventName(resultSet.getString("title"));
+                }
+            }
+        } catch (SQLException e) {
+            logger.warn("Error loading event name: {}", e.getMessage());
+            purchase.setEventName("Event");
+        }
     }
 }

@@ -64,9 +64,36 @@ public class DefaultPurchaseService implements PurchaseService {
 
     @Override
     public boolean canPurchaseTickets(long eventId, long ticketTypeId, int quantity) {
-        // TODO: Implement proper capacity checking
-        // For now, always return true
-        return quantity > 0;
+        if (quantity <= 0) {
+            return false;
+        }
+        
+        // Check ticket availability against capacity
+        String sql = "SELECT capacity, " +
+                    "(SELECT COALESCE(SUM(quantity), 0) FROM purchases " +
+                    " WHERE ticket_type_id = ? AND status = 'CONFIRMED') as sold " +
+                    "FROM ticket_types WHERE id = ?";
+        
+        try (var connection = com.eventsystem.config.DatabaseConfig.getConnection();
+             var statement = connection.prepareStatement(sql)) {
+            
+            statement.setLong(1, ticketTypeId);
+            statement.setLong(2, ticketTypeId);
+            
+            try (var resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    int capacity = resultSet.getInt("capacity");
+                    int sold = resultSet.getInt("sold");
+                    int available = capacity - sold;
+                    return available >= quantity;
+                }
+            }
+        } catch (Exception e) {
+            // Log error but don't fail - conservative approach
+            return false;
+        }
+        
+        return false;
     }
 
     @Override
@@ -80,8 +107,18 @@ public class DefaultPurchaseService implements PurchaseService {
     }
 
     public boolean cancelPurchase(long purchaseId) {
-        // TODO: Implement purchase cancellation
-        // This would involve updating the purchase status and potentially refunding tickets
-        return false;
+        String sql = "UPDATE purchases SET status = 'CANCELLED' WHERE id = ? AND status = 'CONFIRMED'";
+        
+        try (var connection = com.eventsystem.config.DatabaseConfig.getConnection();
+             var statement = connection.prepareStatement(sql)) {
+            
+            statement.setLong(1, purchaseId);
+            int affectedRows = statement.executeUpdate();
+            
+            return affectedRows > 0;
+        } catch (Exception e) {
+            // Log error but don't throw exception
+            return false;
+        }
     }
 }

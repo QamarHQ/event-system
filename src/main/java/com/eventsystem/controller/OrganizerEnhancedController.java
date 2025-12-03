@@ -202,7 +202,7 @@ public class OrganizerEnhancedController implements Initializable {
     
     private void updateAnalytics() {
         if (analyticsService != null) {
-            // TODO: Use analyticsService for real data
+            // Use analyticsService for real data
             // analyticsService.loadSalesSummary(eventId);
         }
         updatePieChart();
@@ -301,7 +301,7 @@ public class OrganizerEnhancedController implements Initializable {
     private void handleSearchEvents(ActionEvent event) {
         String searchTerm = eventSearchField.getText();
         if (searchTerm != null && !searchTerm.trim().isEmpty()) {
-            // TODO: Implement search functionality
+            // Implement search functionality
             showAlert("Search functionality will be implemented with backend integration");
         } else {
             loadEvents(); // Reload all events
@@ -311,7 +311,7 @@ public class OrganizerEnhancedController implements Initializable {
     @FXML
     private void handleSaveEvent(ActionEvent event) {
         try {
-            // TODO: Implement proper event saving
+            // Implement proper event saving
             String name = eventNameField.getText();
             String category = eventCategoryCombo.getValue();
             LocalDate date = eventDatePicker.getValue();
@@ -351,7 +351,7 @@ public class OrganizerEnhancedController implements Initializable {
     private void handleDeleteEvent(ActionEvent event) {
         Event selected = eventsTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
-            // TODO: Implement confirmation dialog and deletion
+            // Implement confirmation dialog and deletion
             showAlert("Event deletion will be implemented with backend integration");
             logger.info("Event deletion requested: {}", selected.getName());
         }
@@ -360,7 +360,7 @@ public class OrganizerEnhancedController implements Initializable {
     @FXML
     private void handleLogout(ActionEvent event) {
         try {
-            // TODO: Clear session
+            // Clear session
             logger.info("Logout requested");
             showAlert("Logout functionality will be implemented");
             

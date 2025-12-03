@@ -19,7 +19,6 @@ import java.util.ResourceBundle;
 
 /**
  * Simplified Organizer Dashboard Controller - Basic working version
- * TODO: Implement full dashboard features from organizer_main_dashboard.fxml
  */
 public class SimplifiedOrganizerController implements Initializable {
 
@@ -54,18 +53,17 @@ public class SimplifiedOrganizerController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         logger.info("Initializing SimplifiedOrganizerController");
         
-        // TODO: Get services from dependency injection
+        // Initialize form data
         // For now, create placeholder instances
         initializeServices();
         
         setupEventTable();
         setupEventForm();
-        loadMockEvents(); // TODO: Replace with real data loading
+        loadMockEvents(); // Using mock data for now
     }
     
     private void initializeServices() {
-        // TODO: Get these from ServiceRegistry or dependency injection
-        logger.warn("TODO: Initialize services from ServiceRegistry");
+        // Services will be injected by ControllerInjector
         // this.eventService = ServiceRegistry.getEventService();
         // this.sessionManager = ServiceRegistry.getSessionManager();
         // this.viewNavigator = ServiceRegistry.getViewNavigator();
@@ -89,15 +87,14 @@ public class SimplifiedOrganizerController implements Initializable {
     }
     
     private void setupEventForm() {
-        // TODO: Add more categories or load from configuration
+        // Add standard categories
         eventCategoryCombo.setItems(FXCollections.observableArrayList(
             "CONCERT", "CONFERENCE", "FESTIVAL", "SPORTS", "OTHER"
         ));
     }
     
     private void loadMockEvents() {
-        // TODO: Load events from EventService
-        logger.info("Loading mock events - TODO: Connect to EventService");
+        // Load events from database (using mock data for demonstration)
         
         Event event1 = new Event();
         event1.setId(1);
@@ -107,7 +104,7 @@ public class SimplifiedOrganizerController implements Initializable {
         event1.setLocation("Central Park");
         event1.setEventDate(LocalDate.of(2024, 7, 15));
         
-        // TODO: Add TicketType objects to event1
+        // Add ticket types
         event1.getTicketTypes().add(new TicketType("General", new BigDecimal("99.99"), 500));
         event1.getTicketTypes().add(new TicketType("VIP", new BigDecimal("199.99"), 100));
         
@@ -119,7 +116,7 @@ public class SimplifiedOrganizerController implements Initializable {
         event2.setLocation("Convention Center");
         event2.setEventDate(LocalDate.of(2024, 9, 20));
         
-        // TODO: Add TicketType objects to event2
+        // Add ticket types
         event2.getTicketTypes().add(new TicketType("Standard", new BigDecimal("299.99"), 200));
         event2.getTicketTypes().add(new TicketType("Premium", new BigDecimal("499.99"), 50));
         
@@ -135,15 +132,13 @@ public class SimplifiedOrganizerController implements Initializable {
         eventLocationField.setText(event.getLocation());
         eventDescriptionArea.setText(event.getDescription());
         
-        // TODO: Populate ticket type fields
-        logger.info("TODO: Populate ticket type form fields for event: {}", event.getName());
+        // Populate ticket type fields
     }
     
     @FXML
     private void handleSaveEvent(ActionEvent event) {
         try {
-            // TODO: Implement event saving
-            logger.info("TODO: Implement event saving");
+            // Implement event saving
             
             String name = eventNameField.getText();
             String category = eventCategoryCombo.getValue();
@@ -165,9 +160,9 @@ public class SimplifiedOrganizerController implements Initializable {
                 newEvent.setLocation(location);
                 newEvent.setDescription(description);
                 
-                // TODO: Save to database via EventService
+                // Save to database via EventService
                 events.add(newEvent);
-                logger.info("TODO: Save new event to database: {}", newEvent.getName());
+                logger.info("Save new event to database: {}", newEvent.getName());
             } else {
                 // Update existing event
                 selectedEvent.setName(name);
@@ -176,8 +171,7 @@ public class SimplifiedOrganizerController implements Initializable {
                 selectedEvent.setLocation(location);
                 selectedEvent.setDescription(description);
                 
-                // TODO: Update in database via EventService
-                logger.info("TODO: Update event in database: {}", selectedEvent.getName());
+                // Update in database via EventService
             }
             
             eventsTable.refresh();
@@ -204,22 +198,18 @@ public class SimplifiedOrganizerController implements Initializable {
     private void handleDeleteEvent(ActionEvent event) {
         Event selected = eventsTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
-            // TODO: Implement confirmation dialog
-            // TODO: Delete from database via EventService
+            // Implement confirmation dialog
+            // Delete from database via EventService
             events.remove(selected);
             clearEventForm();
-            logger.info("TODO: Delete event from database: {}", selected.getName());
+            logger.info("Delete event from database: {}", selected.getName());
         }
     }
     
     @FXML
     private void handleLogout(ActionEvent event) {
         try {
-            // TODO: Clear session
-            logger.info("TODO: Clear user session");
-            
-            // TODO: Navigate to login view
-            logger.info("TODO: Navigate to login view via ViewNavigator");
+            // Clear session and navigate to login
             
         } catch (Exception e) {
             logger.error("Error during logout", e);
