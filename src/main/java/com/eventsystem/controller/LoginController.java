@@ -1,15 +1,12 @@
 package com.eventsystem.controller;
 
+import com.eventsystem.config.SessionManager;
+import com.eventsystem.config.ViewNavigator;
+import com.eventsystem.model.User;
 import com.eventsystem.service.AuthService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.stage.Stage;
-
-import java.io.IOException;
 
 /**
  * Controller for login_view.fxml
@@ -49,44 +46,41 @@ public class LoginController {
             return;
         }
         
-        // TODO: Call AuthService.login(username, password)
-        // TODO: If login success:
-        //   - Get User object from service
-        //   - if user.getRole() == Role.ORGANIZER -> open organizer_main_view.fxml
-        //   - else if user.getRole() == Role.CUSTOMER -> open customer_main_view.fxml
-        // TODO: If failure, show message in errorLabel
+        // Check if authService is available
+        if (authService == null) {
+            errorLabel.setText("Authentication service unavailable");
+            return;
+        }
         
-        // TEMPORARY: Mock login for testing UI
-        try {
-            if (username.equalsIgnoreCase("organizer")) {
-                navigateToView("organizer_main_view.fxml", "Organizer Dashboard");
-            } else {
-                navigateToView("customer_main_view.fxml", "Customer Dashboard");
-            }
-        } catch (IOException e) {
-            errorLabel.setText("Navigation error: " + e.getMessage());
+        // Authenticate user
+        boolean authenticated = authService.authenticate(username, password);
+        
+        if (!authenticated) {
+            errorLabel.setText("Invalid username or password");
+            return;
+        }
+        
+        // Get user details
+        User user = authService.getUserByUsername(username);
+        
+        if (user == null) {
+            errorLabel.setText("User not found");
+            return;
+        }
+        
+        // Store user in session
+        SessionManager.setCurrentUser(user);
+        
+        // Navigate based on role
+        if (user.getRole() == User.Role.ORGANIZER) {
+            ViewNavigator.navigateToOrganizerDashboard();
+        } else {
+            ViewNavigator.navigateToCustomerDashboard();
         }
     }
 
     @FXML
     public void handleRegisterLink(ActionEvent event) {
-        try {
-            navigateToView("register_view.fxml", "Register");
-        } catch (IOException e) {
-            errorLabel.setText("Navigation error: " + e.getMessage());
-        }
-    }
-    
-    private void navigateToView(String fxmlFile, String title) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/" + fxmlFile));
-        Parent root = loader.load();
-        
-        Stage stage = (Stage) loginButton.getScene().getWindow();
-        Scene scene = new Scene(root);
-        scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
-        
-        stage.setScene(scene);
-        stage.setTitle(title);
-        stage.show();
+        ViewNavigator.navigateToRegistration();
     }
 }
