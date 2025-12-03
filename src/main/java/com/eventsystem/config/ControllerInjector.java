@@ -1,6 +1,7 @@
 package com.eventsystem.config;
 
 import com.eventsystem.controller.*;
+import com.eventsystem.service.AuthService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,13 +18,22 @@ public final class ControllerInjector {
 
     public static void injectDependencies(Object controller) {
         if (controller == null) {
+            LOGGER.warn("Cannot inject dependencies into null controller");
             return;
         }
 
+        LOGGER.info("Injecting dependencies for: {}", controller.getClass().getSimpleName());
+
         if (controller instanceof LoginController) {
-            ((LoginController) controller).setAuthService(ServiceRegistry.authService());
+            LoginController lc = (LoginController) controller;
+            AuthService service = ServiceRegistry.authService();
+            LOGGER.info("AuthService for LoginController: {}", service);
+            lc.setAuthService(service);
         } else if (controller instanceof RegistrationController) {
-            ((RegistrationController) controller).setAuthService(ServiceRegistry.authService());
+            RegistrationController rc = (RegistrationController) controller;
+            AuthService service = ServiceRegistry.authService();
+            LOGGER.info("AuthService for RegistrationController: {}", service);
+            rc.setAuthService(service);
         } else if (controller instanceof CustomerDashboardController) {
             CustomerDashboardController cdc = (CustomerDashboardController) controller;
             cdc.setEventService(ServiceRegistry.eventService());

@@ -44,8 +44,11 @@ public final class ServiceRegistry {
 
     public static synchronized void initialize(AppConfig config) {
         if (initialized) {
+            System.out.println("ServiceRegistry already initialized");
             return;
         }
+        
+        System.out.println("Initializing ServiceRegistry...");
         DatabaseConfig.configure(config);
 
         userRepository = new JdbcUserRepository();
@@ -60,6 +63,8 @@ public final class ServiceRegistry {
         favoriteService = new DefaultFavoriteService(favoriteRepository, eventRepository);
         mapService = new GoogleMapsService(config.mapsApiKey());
 
+        System.out.println("ServiceRegistry initialized successfully");
+        System.out.println("AuthService: " + authService);
         initialized = true;
     }
 
