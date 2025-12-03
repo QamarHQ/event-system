@@ -30,8 +30,15 @@
                 <PasswordField fx:id="confirmPasswordField" promptText="Confirm password" prefWidth="250" 
                               GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field" />
                 
-                <Label text="Register as Organizer:" GridPane.rowIndex="4" GridPane.columnIndex="0" />
-                <CheckBox fx:id="organizerCheckBox" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+                <Label text="Account Type:" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                <VBox spacing="5" GridPane.rowIndex="4" GridPane.columnIndex="1">
+                    <RadioButton fx:id="customerRadioButton" text="Customer" selected="true">
+                        <toggleGroup>
+                            <ToggleGroup fx:id="roleToggleGroup" />
+                        </toggleGroup>
+                    </RadioButton>
+                    <RadioButton fx:id="organizerRadioButton" text="Organizer" toggleGroup="$roleToggleGroup" />
+                </VBox>
             </GridPane>
             
             <Label fx:id="errorLabel" styleClass="error-label" />

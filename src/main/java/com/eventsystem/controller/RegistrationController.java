@@ -4,9 +4,9 @@ import com.eventsystem.config.ViewNavigator;
 import com.eventsystem.service.AuthService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,7 +33,10 @@ public class RegistrationController {
     private PasswordField confirmPasswordField;
 
     @FXML
-    private CheckBox organizerCheckBox;
+    private RadioButton customerRadioButton;
+
+    @FXML
+    private RadioButton organizerRadioButton;
 
     @FXML
     private Label errorLabel;
@@ -71,11 +74,13 @@ public class RegistrationController {
         String email = emailField.getText();
         String password = passwordField.getText();
         String confirmPassword = confirmPasswordField.getText();
+        boolean isOrganizer = organizerRadioButton.isSelected();
         
         System.out.println("Full Name: " + fullName);
         System.out.println("Email: " + email);
         System.out.println("Password length: " + (password != null ? password.length() : 0));
-        System.out.println("Is Organizer: " + organizerCheckBox.isSelected());
+        System.out.println("Is Organizer: " + isOrganizer);
+        System.out.println("Is Customer: " + customerRadioButton.isSelected());
         
         // Validation
         if (fullName == null || fullName.trim().isEmpty()) {
@@ -117,7 +122,7 @@ public class RegistrationController {
         System.out.println("Validation passed, calling authService.register()");
         
         try {
-            boolean success = authService.register(fullName.trim(), email.trim(), password, organizerCheckBox.isSelected());
+            boolean success = authService.register(fullName.trim(), email.trim(), password, isOrganizer);
             System.out.println("Registration result: " + success);
             
             if (success) {
