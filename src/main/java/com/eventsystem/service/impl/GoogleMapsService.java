@@ -9,7 +9,7 @@ import javafx.scene.web.WebView;
  */
 public class GoogleMapsService implements MapService {
 
-    @SuppressWarnings("unused") // Will be used when Google Maps API is fully integrated
+    @SuppressWarnings("unused")
     private final String apiKey;
 
     public GoogleMapsService(String apiKey) {

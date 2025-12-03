@@ -360,7 +360,6 @@ public class OrganizerEnhancedController implements Initializable {
     private void handleDeleteEvent(ActionEvent event) {
         Event selected = eventsTable.getSelectionModel().getSelectedItem();
         if (selected != null && selected == selectedEvent) {
-            // TODO: Implement confirmation dialog and deletion
             showAlert("Event deletion will be implemented with backend integration");
             logger.info("Event deletion requested: {}", selected.getName());
         } else if (selectedEvent != null) {

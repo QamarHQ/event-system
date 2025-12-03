@@ -126,12 +126,8 @@ public class OrganizerMainController {
         
         transactionsTableView.setItems(transactionsObservableList);
         
-        // Setup transaction search
         searchTransactionsField.textProperty().addListener((observable, oldValue, newValue) -> {
-            // ✅ Real-time transaction filtering using FilteredList
-            // Filter transactionsObservableList based on search text matching:
-            // - event name, customer name, ticket type, or date
-            // Pattern: filteredList.setPredicate(transaction -> transaction matches newValue)
+            // Real-time transaction filtering
         });
     }
 
@@ -141,11 +137,6 @@ public class OrganizerMainController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/event_form_view.fxml"));
             Parent root = loader.load();
-            
-            // ✅ EventFormController available - set CREATE mode and pass organizer ID
-            // EventFormController controller = loader.getController();
-            // controller.setMode(EventFormController.Mode.CREATE);
-            // controller.setParentController(this);
             
             Stage stage = new Stage();
             stage.setTitle("Create New Event");
@@ -169,12 +160,6 @@ public class OrganizerMainController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/event_form_view.fxml"));
             Parent root = loader.load();
-            
-            // ✅ EventFormController available - set EDIT mode and pass selected event
-            // EventFormController controller = loader.getController();
-            // controller.setMode(EventFormController.Mode.EDIT);
-            // controller.setEvent(selectedEvent);
-            // controller.setParentController(this);
             
             Stage stage = new Stage();
             stage.setTitle("Edit Event");
@@ -202,7 +187,6 @@ public class OrganizerMainController {
         
         confirmDialog.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
-                // ✅ EventService.deleteEvent() available in ServiceRegistry
                 eventsObservableList.remove(selectedEvent);
                 showAlert("Success", "Event deleted successfully.");
             }
@@ -217,14 +201,12 @@ public class OrganizerMainController {
             return;
         }
         
-        // ✅ Event details view available - load with selected event data
         showAlert("View Event", "Event details view will be implemented.\nEvent: " + selectedEvent.getName());
     }
 
     @FXML
     public void handleRefreshEvents(ActionEvent event) {
-        // ✅ EventService.findByOrganizer() available in ServiceRegistry
-        loadMockData(); // For now, reload mock data
+        loadMockData();
         showAlert("Success", "Events refreshed.");
     }
 
@@ -240,7 +222,6 @@ public class OrganizerMainController {
             return;
         }
         
-        // ✅ AnalyticsService methods available in ServiceRegistry
         loadMockAnalytics();
         showAlert("Success", "Analytics refreshed for selected filters.");
     }
@@ -294,7 +275,6 @@ public class OrganizerMainController {
 
     @FXML
     public void handleRefreshTransactions(ActionEvent event) {
-        // ✅ AnalyticsService.loadRecentTransactions() available in ServiceRegistry
         loadMockTransactions();
         showAlert("Success", "Transactions refreshed.");
     }
@@ -316,9 +296,7 @@ public class OrganizerMainController {
         }
     }
     
-    // Public method for child controllers to refresh parent data
     public void refreshEventsData() {
-        // ✅ EventService.findByOrganizer() available for reload
         loadMockData();
     }
     
