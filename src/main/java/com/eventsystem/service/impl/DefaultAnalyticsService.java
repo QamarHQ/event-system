@@ -12,20 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Default implementation of AnalyticsService.
- * 
- * ANALYTICS DASHBOARD IMPLEMENTATION ✅:
- * - Event sales summary with percentage calculations
- * - Ticket type breakdown (VIP vs General)
- * - Transaction records with customer details
- * - Revenue calculations and reporting
- * 
- * BACKEND INTEGRATION:
- * - Currently using mock data for demonstration
- * - Ready for database integration via purchaseRepository
- * - Implements all required analytics methods
- */
+
 public class DefaultAnalyticsService implements AnalyticsService {
 
     @SuppressWarnings("unused") // Reserved for future database integration
@@ -37,28 +24,64 @@ public class DefaultAnalyticsService implements AnalyticsService {
 
     @Override
     public EventSalesSummary loadSalesSummary(long eventId) {
-        // Using mock data for demonstration - ready for database integration
-        
-        if (eventId == 1L) {
-            return new EventSalesSummary("Summer Music Festival", 450, 150, 35750.50);
-        } else if (eventId == 2L) {
-            return new EventSalesSummary("Tech Conference 2024", 180, 70, 89950.20);
-        } else {
-            return new EventSalesSummary("Unknown Event", 0, 100, 0.0);
+        // Using real database data
+        try {
+            List<com.eventsystem.model.Purchase> purchases = purchaseRepository.findByEvent(eventId);
+            
+            int ticketsSold = 0;
+            double revenue = 0.0;
+            
+            for (com.eventsystem.model.Purchase purchase : purchases) {
+                ticketsSold += purchase.getQuantity();
+                if (purchase.getTotalAmount() != null) {
+                    revenue += purchase.getTotalAmount().doubleValue();
+                }
+            }
+            
+            // For remaining tickets, we'd need ticket capacity data - using 0 for now
+            int ticketsRemaining = 0;
+            
+            return new EventSalesSummary("Event #" + eventId, ticketsSold, ticketsRemaining, revenue);
+            
+        } catch (Exception e) {
+            System.err.println("Error loading sales summary for event " + eventId + ": " + e.getMessage());
+            return new EventSalesSummary("Event #" + eventId, 0, 0, 0.0);
         }
     }
 
     @Override
     public List<SalesByTicketType> loadTicketTypeBreakdown(long eventId) {
-        // Using mock data for demonstration
+        // Using real database data
         List<SalesByTicketType> breakdown = new ArrayList<>();
         
-        if (eventId == 1L) {
-            breakdown.add(new SalesByTicketType("General Admission", 350, 99.99));
-            breakdown.add(new SalesByTicketType("VIP", 100, 299.99));
-        } else if (eventId == 2L) {
-            breakdown.add(new SalesByTicketType("Standard Pass", 120, 299.99));
-            breakdown.add(new SalesByTicketType("Premium Pass", 60, 599.99));
+        try {
+            List<com.eventsystem.model.Purchase> purchases = purchaseRepository.findByEvent(eventId);
+            
+            // Group by ticket type
+            java.util.Map<String, Integer> quantityByType = new java.util.HashMap<>();
+            java.util.Map<String, Double> priceByType = new java.util.HashMap<>();
+            
+            for (com.eventsystem.model.Purchase purchase : purchases) {
+                String typeName = purchase.getTicketTypeName() != null ? purchase.getTicketTypeName() : "General";
+                
+                quantityByType.merge(typeName, purchase.getQuantity(), Integer::sum);
+                
+                // Store average price per ticket type
+                if (purchase.getTotalAmount() != null && purchase.getQuantity() > 0) {
+                    double pricePerTicket = purchase.getTotalAmount().doubleValue() / purchase.getQuantity();
+                    priceByType.put(typeName, pricePerTicket);
+                }
+            }
+            
+            // Convert to breakdown list
+            for (String typeName : quantityByType.keySet()) {
+                int quantity = quantityByType.get(typeName);
+                double price = priceByType.getOrDefault(typeName, 0.0);
+                breakdown.add(new SalesByTicketType(typeName, quantity, price));
+            }
+            
+        } catch (Exception e) {
+            System.err.println("Error loading ticket type breakdown for event " + eventId + ": " + e.getMessage());
         }
         
         return breakdown;
@@ -66,19 +89,24 @@ public class DefaultAnalyticsService implements AnalyticsService {
 
     @Override
     public List<TransactionRecord> loadRecentTransactions(long eventId) {
-        // Using mock data for demonstration
+        // Using real database data
         List<TransactionRecord> transactions = new ArrayList<>();
         
-        if (eventId == 1L) {
-            transactions.add(new TransactionRecord("Summer Music Festival", "John Smith", "General", 2, 199.98, "2024-06-01 10:30"));
-            transactions.add(new TransactionRecord("Summer Music Festival", "Sarah Johnson", "VIP", 1, 299.99, "2024-06-01 14:20"));
-            transactions.add(new TransactionRecord("Summer Music Festival", "Mike Wilson", "General", 4, 399.96, "2024-06-02 09:15"));
-            transactions.add(new TransactionRecord("Summer Music Festival", "Emily Davis", "VIP", 2, 599.98, "2024-06-02 16:45"));
-            transactions.add(new TransactionRecord("Summer Music Festival", "David Brown", "General", 1, 99.99, "2024-06-03 11:30"));
-        } else if (eventId == 2L) {
-            transactions.add(new TransactionRecord("Tech Conference 2024", "Alice Cooper", "Standard", 1, 299.99, "2024-08-15 08:30"));
-            transactions.add(new TransactionRecord("Tech Conference 2024", "Bob Martin", "Premium", 1, 599.99, "2024-08-15 12:20"));
-            transactions.add(new TransactionRecord("Tech Conference 2024", "Carol White", "Standard", 2, 599.98, "2024-08-16 14:15"));
+        try {
+            List<com.eventsystem.model.Purchase> purchases = purchaseRepository.findByEvent(eventId);
+            
+            for (com.eventsystem.model.Purchase purchase : purchases) {
+                String customerName = purchase.getCustomerId() > 0 ? "Customer #" + purchase.getCustomerId() : "Unknown";
+                String eventName = purchase.getEventName() != null ? purchase.getEventName() : "Event #" + eventId;
+                String ticketType = purchase.getTicketTypeName() != null ? purchase.getTicketTypeName() : "General";
+                double amount = purchase.getTotalAmount() != null ? purchase.getTotalAmount().doubleValue() : 0.0;
+                String date = purchase.getPurchasedAt() != null ? purchase.getPurchasedAt().toString() : "";
+                
+                transactions.add(new TransactionRecord(eventName, customerName, ticketType, 
+                    purchase.getQuantity(), amount, date));
+            }
+        } catch (Exception e) {
+            System.err.println("Error loading transactions for event " + eventId + ": " + e.getMessage());
         }
         
         return transactions;

@@ -44,6 +44,7 @@ public final class ControllerInjector {
         } else if (controller instanceof CustomerMainController) {
             CustomerMainController cmc = (CustomerMainController) controller;
             cmc.setEventService(ServiceRegistry.eventService());
+            cmc.setPurchaseService(ServiceRegistry.purchaseService());
             LOGGER.info("CustomerMainController services enabled");
         } else if (controller instanceof OrganizerDashboardController) {
             OrganizerDashboardController odc = (OrganizerDashboardController) controller;

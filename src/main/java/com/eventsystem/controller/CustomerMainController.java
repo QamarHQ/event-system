@@ -1,7 +1,11 @@
 package com.eventsystem.controller;
 
+import com.eventsystem.config.SessionManager;
 import com.eventsystem.model.Event;
+import com.eventsystem.model.Purchase;
+import com.eventsystem.model.User;
 import com.eventsystem.service.EventService;
+import com.eventsystem.service.PurchaseService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -9,16 +13,19 @@ import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Controller for customer_main_view.fxml
@@ -47,6 +54,7 @@ public class CustomerMainController {
     @FXML private TableColumn<Event, String> locationColumn;
     @FXML private TableColumn<Event, String> priceColumn;
     @FXML private Button viewDetailsButton;
+    @FXML private Button purchaseButton;
     @FXML private Button likeButton;
     
     // My Tickets controls
@@ -74,6 +82,7 @@ public class CustomerMainController {
     
     // Services
     private EventService eventService;
+    private PurchaseService purchaseService;
     private boolean isInitialized = false;
 
     @FXML
@@ -109,6 +118,15 @@ public class CustomerMainController {
             loadAllEvents();
         } else {
             System.out.println("Dashboard not yet initialized, will load in initialize()");
+        }
+    }
+    
+    public void setPurchaseService(PurchaseService purchaseService) {
+        this.purchaseService = purchaseService;
+        
+        // Load user's tickets if initialized
+        if (isInitialized) {
+            loadMyTickets();
         }
     }
     
@@ -228,6 +246,41 @@ public class CustomerMainController {
             ex.printStackTrace();
         }
     }
+    
+    private void loadMyTickets() {
+        System.out.println("=== LOAD MY TICKETS CALLED ===");
+        if (purchaseService == null) {
+            System.out.println("ERROR: PurchaseService is NULL!");
+            return;
+        }
+        
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser == null) {
+            System.out.println("ERROR: No current user in session!");
+            return;
+        }
+        
+        try {
+            List<Purchase> purchases = purchaseService.getPurchasesForUser(currentUser.getId());
+            System.out.println("Got " + purchases.size() + " purchases for user " + currentUser.getId());
+            
+            // Convert to MockTicket for display (temporary until we update the table)
+            ticketsObservableList.clear();
+            for (Purchase purchase : purchases) {
+                MockTicket ticket = new MockTicket(
+                    purchase.getEventName(),
+                    purchase.getPurchasedAt().toLocalDate(),
+                    purchase.getQuantity(),
+                    "$" + purchase.getTotalAmount(),
+                    purchase.getStatus()
+                );
+                ticketsObservableList.add(ticket);
+            }
+        } catch (Exception ex) {
+            System.out.println("ERROR loading tickets: " + ex.getMessage());
+            ex.printStackTrace();
+        }
+    }
 
     // Navigation methods
     @FXML
@@ -325,6 +378,83 @@ public class CustomerMainController {
         // ✅ FavoriteService.addToFavorites() available in ServiceRegistry
         savedEventsObservableList.add(selectedEvent);
         showAlert("Success", "Event saved to your favorites!");
+    }
+    
+    @FXML
+    public void handlePurchaseTickets(ActionEvent event) {
+        Event selectedEvent = eventsTableView.getSelectionModel().getSelectedItem();
+        if (selectedEvent == null) {
+            showAlert("No Selection", "Please select an event to purchase tickets.");
+            return;
+        }
+        
+        if (purchaseService == null) {
+            showAlert("Service Unavailable", "Purchase service is not available.");
+            return;
+        }
+        
+        // Get current user
+        User currentUser = SessionManager.getCurrentUser();
+        if (currentUser == null) {
+            showAlert("Not Logged In", "Please log in to purchase tickets.");
+            return;
+        }
+        
+        // Show purchase dialog
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.setTitle("Purchase Tickets");
+        dialog.setHeaderText("Purchase tickets for: " + selectedEvent.getName());
+        
+        // Create form
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setPadding(new Insets(20, 150, 10, 10));
+        
+        TextField quantityField = new TextField();
+        quantityField.setPromptText("Number of tickets");
+        quantityField.setText("1");
+        
+        grid.add(new Label("Event:"), 0, 0);
+        grid.add(new Label(selectedEvent.getName()), 1, 0);
+        grid.add(new Label("Date:"), 0, 1);
+        grid.add(new Label(selectedEvent.getEventDate().toString()), 1, 1);
+        grid.add(new Label("Location:"), 0, 2);
+        grid.add(new Label(selectedEvent.getLocation()), 1, 2);
+        grid.add(new Label("Quantity:"), 0, 3);
+        grid.add(quantityField, 1, 3);
+        
+        dialog.getDialogPane().setContent(grid);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        
+        Optional<ButtonType> result = dialog.showAndWait();
+        
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            try {
+                int quantity = Integer.parseInt(quantityField.getText());
+                if (quantity <= 0) {
+                    showAlert("Invalid Quantity", "Please enter a positive number.");
+                    return;
+                }
+                
+                // Create purchase (0 VIP tickets, quantity general admission)
+                Purchase purchase = purchaseService.createPurchase(currentUser, selectedEvent, quantity, 0);
+                
+                if (purchase != null) {
+                    showAlert("Success", "Successfully purchased " + quantity + " ticket(s)!");
+                    // Reload tickets
+                    loadMyTickets();
+                    // Switch to My Tickets tab
+                    showMyTickets();
+                } else {
+                    showAlert("Purchase Failed", "Could not complete purchase. Please try again.");
+                }
+            } catch (NumberFormatException e) {
+                showAlert("Invalid Input", "Please enter a valid number for quantity.");
+            } catch (Exception e) {
+                showAlert("Error", "An error occurred: " + e.getMessage());
+            }
+        }
     }
 
     @FXML

@@ -63,6 +63,8 @@
                 <HBox spacing="15">
                     <Button fx:id="viewDetailsButton" text="View Details" onAction="#handleViewDetails" 
                            styleClass="primary-button" />
+                    <Button fx:id="purchaseButton" text="Purchase Tickets" onAction="#handlePurchaseTickets" 
+                           styleClass="primary-button" />
                     <Button fx:id="likeButton" text="Save Event" onAction="#handleLikeEvent" 
                            styleClass="secondary-button" />
                 </HBox>
