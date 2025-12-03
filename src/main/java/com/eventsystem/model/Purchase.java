@@ -5,16 +5,18 @@ import java.time.LocalDateTime;
 
 /**
  * Purchase record persisted by repositories and displayed in the UI.
+ * Updated to support flexible ticket types instead of hardcoded VIP/General.
  */
 public class Purchase {
 
     private long id;
     private long userId;
     private long eventId;
-    private int quantityGeneral;
-    private int quantityVip;
+    private long ticketTypeId;
+    private int quantity;
     private BigDecimal totalAmount;
     private LocalDateTime purchasedAt;
+    private String status = "CONFIRMED";
 
     public Purchase() {
         this.purchasedAt = LocalDateTime.now();
@@ -22,13 +24,13 @@ public class Purchase {
 
     public Purchase(long userId,
                     long eventId,
-                    int quantityGeneral,
-                    int quantityVip,
+                    long ticketTypeId,
+                    int quantity,
                     BigDecimal totalAmount) {
         this.userId = userId;
         this.eventId = eventId;
-        this.quantityGeneral = quantityGeneral;
-        this.quantityVip = quantityVip;
+        this.ticketTypeId = ticketTypeId;
+        this.quantity = quantity;
         this.totalAmount = totalAmount;
         this.purchasedAt = LocalDateTime.now();
     }
@@ -57,20 +59,28 @@ public class Purchase {
         this.eventId = eventId;
     }
 
-    public int getQuantityGeneral() {
-        return quantityGeneral;
+    public long getTicketTypeId() {
+        return ticketTypeId;
     }
 
-    public void setQuantityGeneral(int quantityGeneral) {
-        this.quantityGeneral = quantityGeneral;
+    public void setTicketTypeId(long ticketTypeId) {
+        this.ticketTypeId = ticketTypeId;
     }
 
-    public int getQuantityVip() {
-        return quantityVip;
+    public int getQuantity() {
+        return quantity;
     }
 
-    public void setQuantityVip(int quantityVip) {
-        this.quantityVip = quantityVip;
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public BigDecimal getTotalAmount() {

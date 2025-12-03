@@ -23,10 +23,7 @@ public class Event {
     private String location;
     private LocalDateTime startDateTime;
     private LocalDateTime endDateTime;
-    private int capacityGeneral;
-    private int capacityVip;
-    private double priceGeneral;
-    private double priceVip;
+    private boolean isActive = true;
 
     public Event() {
         // Default constructor for JavaFX / serialization
@@ -38,11 +35,7 @@ public class Event {
                  String description,
                  String location,
                  LocalDateTime startDateTime,
-                 LocalDateTime endDateTime,
-                 int capacityGeneral,
-                 int capacityVip,
-                 double priceGeneral,
-                 double priceVip) {
+                 LocalDateTime endDateTime) {
         this.organizerId = organizerId;
         this.name = name;
         this.type = type;
@@ -50,10 +43,7 @@ public class Event {
         this.location = location;
         this.startDateTime = startDateTime;
         this.endDateTime = endDateTime;
-        this.capacityGeneral = capacityGeneral;
-        this.capacityVip = capacityVip;
-        this.priceGeneral = priceGeneral;
-        this.priceVip = priceVip;
+        this.isActive = true;
     }
 
     public long getId() {
@@ -120,36 +110,12 @@ public class Event {
         this.endDateTime = endDateTime;
     }
 
-    public int getCapacityGeneral() {
-        return capacityGeneral;
+    public boolean isActive() {
+        return isActive;
     }
 
-    public void setCapacityGeneral(int capacityGeneral) {
-        this.capacityGeneral = capacityGeneral;
-    }
-
-    public int getCapacityVip() {
-        return capacityVip;
-    }
-
-    public void setCapacityVip(int capacityVip) {
-        this.capacityVip = capacityVip;
-    }
-
-    public double getPriceGeneral() {
-        return priceGeneral;
-    }
-
-    public void setPriceGeneral(double priceGeneral) {
-        this.priceGeneral = priceGeneral;
-    }
-
-    public double getPriceVip() {
-        return priceVip;
-    }
-
-    public void setPriceVip(double priceVip) {
-        this.priceVip = priceVip;
+    public void setActive(boolean active) {
+        this.isActive = active;
     }
 
     public LocalDate getEventDate() {

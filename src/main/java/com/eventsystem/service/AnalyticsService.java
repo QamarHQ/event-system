@@ -1,48 +1,61 @@
 package com.eventsystem.service;
 
+import com.eventsystem.dto.EventSalesSummary;
+import com.eventsystem.dto.SalesByTicketType;
+import com.eventsystem.dto.TransactionRecord;
+
 import java.util.Map;
+import java.util.List;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 /**
- * Service interface for analytics data - implemented by backend team.
- * Frontend controllers call these methods for charts and reports.
- * 
- * ANALYTICS TEAM (LEDIAN) RESPONSIBILITIES:
- * - TODO: Create AnalyticsServiceImpl class
- * - TODO: Implement PieChart data: Tickets sold vs remaining capacity
- * - TODO: Implement BarChart data: Sales by ticket type for each event
- * - TODO: Calculate revenue statistics and growth metrics
- * - TODO: Generate transaction logs with proper sorting/filtering
- * - TODO: Add date range filtering for all analytics
- * - TODO: Optimize queries for dashboard performance
- * 
- * FRONTEND INTEGRATION (ALREADY DONE ✅):
- * - OrganizerMainController calls these methods
- * - Data is bound to PieChart, BarChart, and TableView
- * - Real-time refresh when date filters change
+ * Service interface for analytics data supporting organizer dashboard.
+ * Provides comprehensive sales analytics, revenue metrics, and transaction data.
  */
 public interface AnalyticsService {
 
+    // Event-specific analytics for dashboard
+    EventSalesSummary getEventSalesSummary(long eventId);
+    List<SalesByTicketType> getTicketTypeBreakdown(long eventId);
+    List<TransactionRecord> getEventTransactions(long eventId);
+    List<TransactionRecord> getEventTransactions(long eventId, LocalDate startDate, LocalDate endDate);
+    
+    // Organizer-wide analytics
+    List<EventSalesSummary> getAllEventsSummary(long organizerId);
+    double getTotalRevenue(long organizerId);
+    int getTotalTicketsSold(long organizerId);
+    double getAverageTicketPrice(long organizerId);
+    
     // Sales analytics for charts
     Map<String, Integer> getTicketSalesData(long organizerId, LocalDate startDate, LocalDate endDate);
     Map<String, Double> getRevenueData(long organizerId, LocalDate startDate, LocalDate endDate);
     Map<String, Integer> getTicketTypeDistribution(long organizerId);
     
-    // Summary statistics
-    double getTotalRevenue(long organizerId);
-    int getTotalTicketsSold(long organizerId);
-    double getAverageTicketPrice(long organizerId);
+    // Revenue and growth analytics
+    double getRevenueGrowth(long organizerId, LocalDate startDate, LocalDate endDate);
+    Map<String, Double> getRevenueByMonth(long organizerId, int year);
     
-    // Adapter methods for controllers (placeholder implementations)
-    default com.eventsystem.dto.EventSalesSummary loadSalesSummary(long eventId) {
-        return new com.eventsystem.dto.EventSalesSummary("Event", 0, 0, 0.0);
+    // Transaction analytics with filtering
+    List<TransactionRecord> getTransactionsByOrganizer(long organizerId);
+    List<TransactionRecord> getTransactionsByOrganizer(long organizerId, LocalDate startDate, LocalDate endDate);
+    List<TransactionRecord> searchTransactions(long organizerId, String searchTerm);
+    
+    // Dashboard summary metrics
+    int getTotalEventsCount(long organizerId);
+    int getActiveEventsCount(long organizerId);
+    double getAverageRevenuePerEvent(long organizerId);
+    
+    // Adapter methods for backwards compatibility
+    default EventSalesSummary loadSalesSummary(long eventId) {
+        return getEventSalesSummary(eventId);
     }
     
-    default java.util.List<com.eventsystem.dto.SalesByTicketType> loadTicketTypeBreakdown(long eventId) {
-        return new java.util.ArrayList<>();
+    default List<SalesByTicketType> loadTicketTypeBreakdown(long eventId) {
+        return getTicketTypeBreakdown(eventId);
     }
     
-    default java.util.List<com.eventsystem.dto.TransactionRecord> loadRecentTransactions(long eventId) {
-        return new java.util.ArrayList<>();
+    default List<TransactionRecord> loadRecentTransactions(long eventId) {
+        return getEventTransactions(eventId);
     }
 }
