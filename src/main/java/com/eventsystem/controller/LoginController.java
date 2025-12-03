@@ -49,22 +49,40 @@ public class LoginController {
             return;
         }
         
-        // TODO: Call AuthService.login(username, password)
-        // TODO: If login success:
-        //   - Get User object from service
-        //   - if user.getRole() == Role.ORGANIZER -> open organizer_main_view.fxml
-        //   - else if user.getRole() == Role.CUSTOMER -> open customer_main_view.fxml
-        // TODO: If failure, show message in errorLabel
+        // Check if AuthService is available
+        if (authService == null) {
+            errorLabel.setText("Authentication service unavailable");
+            return;
+        }
         
-        // TEMPORARY: Mock login for testing UI
         try {
-            if (username.equalsIgnoreCase("organizer")) {
+            // Authenticate user
+            boolean authenticated = authService.authenticate(username, password);
+            
+            if (!authenticated) {
+                errorLabel.setText("Invalid username or password");
+                return;
+            }
+            
+            // Get user details
+            var user = authService.getUserByUsername(username);
+            
+            if (user == null) {
+                errorLabel.setText("User not found");
+                return;
+            }
+            
+            // Navigate based on role
+            if ("ORGANIZER".equals(user.getRole())) {
                 navigateToView("organizer_main_view.fxml", "Organizer Dashboard");
             } else {
                 navigateToView("customer_main_view.fxml", "Customer Dashboard");
             }
+            
         } catch (IOException e) {
             errorLabel.setText("Navigation error: " + e.getMessage());
+        } catch (Exception e) {
+            errorLabel.setText("Login failed: " + e.getMessage());
         }
     }
 
