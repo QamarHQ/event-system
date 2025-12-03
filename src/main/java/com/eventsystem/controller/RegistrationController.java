@@ -40,7 +40,15 @@ public class RegistrationController {
 
     private AuthService authService;
 
+    @FXML
+    public void initialize() {
+        System.out.println("=== RegistrationController.initialize() CALLED ===");
+        System.out.println("RegistrationController instance created: " + this);
+    }
+
     public void setAuthService(AuthService authService) {
+        System.out.println("=== RegistrationController.setAuthService() CALLED ===");
+        System.out.println("AuthService: " + authService);
         this.authService = authService;
     }
 
