@@ -59,7 +59,7 @@ public final class ServiceRegistry {
         authService = new DefaultAuthService(userRepository);
         eventService = new DefaultEventService(eventRepository); // Fixed and re-enabled
         purchaseService = new DefaultPurchaseService(purchaseRepository); // Fixed and re-enabled
-        analyticsService = new DefaultAnalyticsService(purchaseRepository); // Fixed and re-enabled
+        analyticsService = new DefaultAnalyticsService(purchaseRepository, eventService); // Pass eventService for ticket calculations
         favoriteService = new DefaultFavoriteService(favoriteRepository, eventRepository); // Fixed and re-enabled
         mapService = new GoogleMapsService(config.mapsApiKey());
 
