@@ -13,6 +13,7 @@ import com.eventsystem.repository.TicketTypeRepository;
 import com.eventsystem.repository.UserRepository;
 import com.eventsystem.service.AnalyticsService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 /**
  * Comprehensive implementation of AnalyticsService for organizer dashboard.
  * Provides real data from database for sales analytics and reporting.
+ * Maintains backward compatibility with legacy Purchase model.
  */
 public class DefaultAnalyticsService implements AnalyticsService {
 
@@ -48,39 +50,63 @@ public class DefaultAnalyticsService implements AnalyticsService {
             }
             
             Event event = eventOpt.get();
-            List<TicketType> ticketTypes = ticketTypeRepository.findByEvent(eventId);
             
-            int totalCapacity = ticketTypes.stream().mapToInt(TicketType::getCapacity).sum();
-            int ticketsSold = ticketTypes.stream().mapToInt(TicketType::getSold).sum();
-            int ticketsRemaining = totalCapacity - ticketsSold;
-            double totalRevenue = ticketTypes.stream().mapToDouble(TicketType::getRevenue).sum();
-            
-            // Get breakdown by ticket type
-            int vipTicketsSold = 0, generalTicketsSold = 0;
-            int vipCapacity = 0, generalCapacity = 0;
-            double vipRevenue = 0.0, generalRevenue = 0.0;
-            
-            for (TicketType ticketType : ticketTypes) {
-                if ("VIP".equalsIgnoreCase(ticketType.getName()) || 
-                    "Premium".equalsIgnoreCase(ticketType.getName())) {
-                    vipTicketsSold += ticketType.getSold();
-                    vipCapacity += ticketType.getCapacity();
-                    vipRevenue += ticketType.getRevenue();
-                } else {
-                    generalTicketsSold += ticketType.getSold();
-                    generalCapacity += ticketType.getCapacity();
-                    generalRevenue += ticketType.getRevenue();
+            // Try new flexible ticket type system first
+            try {
+                List<TicketType> ticketTypes = ticketTypeRepository.findByEvent(eventId);
+                if (!ticketTypes.isEmpty()) {
+                    int totalCapacity = ticketTypes.stream().mapToInt(TicketType::getCapacity).sum();
+                    int ticketsSold = ticketTypes.stream().mapToInt(TicketType::getSold).sum();
+                    double totalRevenue = ticketTypes.stream().mapToDouble(TicketType::getRevenue).sum();
+                    
+                    // Get breakdown by ticket type
+                    int vipTicketsSold = 0, generalTicketsSold = 0;
+                    int vipCapacity = 0, generalCapacity = 0;
+                    double vipRevenue = 0.0, generalRevenue = 0.0;
+                    
+                    for (TicketType ticketType : ticketTypes) {
+                        if ("VIP".equalsIgnoreCase(ticketType.getName()) || 
+                            "Premium".equalsIgnoreCase(ticketType.getName())) {
+                            vipTicketsSold += ticketType.getSold();
+                            vipCapacity += ticketType.getCapacity();
+                            vipRevenue += ticketType.getRevenue();
+                        } else {
+                            generalTicketsSold += ticketType.getSold();
+                            generalCapacity += ticketType.getCapacity();
+                            generalRevenue += ticketType.getRevenue();
+                        }
+                    }
+                    
+                    return new EventSalesSummary(
+                        eventId, event.getName(), 
+                        vipTicketsSold, generalTicketsSold,
+                        vipCapacity, generalCapacity,
+                        vipRevenue, generalRevenue
+                    );
                 }
+            } catch (Exception e) {
+                // Fall back to legacy system if ticket type system fails
+                System.out.println("Falling back to legacy ticket system for event " + eventId);
             }
             
+            // Fallback: Use legacy hardcoded capacity from Event model
+            List<Purchase> purchases = purchaseRepository.findByEvent(eventId);
+            int generalSold = purchases.stream().mapToInt(Purchase::getQuantityGeneral).sum();
+            int vipSold = purchases.stream().mapToInt(Purchase::getQuantityVip).sum();
+            
+            BigDecimal revenue = purchases.stream()
+                .map(Purchase::getTotalAmount)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            
             return new EventSalesSummary(
-                eventId, event.getName(), 
-                vipTicketsSold, generalTicketsSold,
-                vipCapacity, generalCapacity,
-                vipRevenue, generalRevenue
+                eventId, event.getName(),
+                vipSold, generalSold,
+                event.getCapacityVip(), event.getCapacityGeneral(),
+                0.0, revenue.doubleValue()  // Legacy doesn't track VIP/General revenue separately
             );
+            
         } catch (Exception e) {
-            // Return default summary if database error occurs
             return new EventSalesSummary(eventId, "Error Loading Event", 0, 0, 0, 0.0);
         }
     }
@@ -90,16 +116,40 @@ public class DefaultAnalyticsService implements AnalyticsService {
         List<SalesByTicketType> breakdown = new ArrayList<>();
         
         try {
+            // Try new flexible ticket type system first
             List<TicketType> ticketTypes = ticketTypeRepository.findByEvent(eventId);
-            
-            for (TicketType ticketType : ticketTypes) {
-                breakdown.add(new SalesByTicketType(
-                    ticketType.getName(),
-                    ticketType.getSold(),
-                    ticketType.getCapacity(),
-                    ticketType.getPrice(),
-                    ticketType.getRevenue()
-                ));
+            if (!ticketTypes.isEmpty()) {
+                for (TicketType ticketType : ticketTypes) {
+                    breakdown.add(new SalesByTicketType(
+                        ticketType.getName(),
+                        ticketType.getSold(),
+                        ticketType.getCapacity(),
+                        ticketType.getPrice(),
+                        ticketType.getRevenue()
+                    ));
+                }
+                return breakdown;
+            }
+        } catch (Exception e) {
+            System.out.println("Falling back to legacy ticket breakdown for event " + eventId);
+        }
+        
+        // Fallback: Use legacy Purchase data
+        try {
+            List<Purchase> purchases = purchaseRepository.findByEvent(eventId);
+            int general = purchases.stream().mapToInt(Purchase::getQuantityGeneral).sum();
+            int vip = purchases.stream().mapToInt(Purchase::getQuantityVip).sum();
+
+            Optional<Event> eventOpt = eventRepository.findById(eventId);
+            if (eventOpt.isPresent()) {
+                Event event = eventOpt.get();
+                breakdown.add(new SalesByTicketType("General", general, event.getCapacityGeneral(), 
+                                                  event.getPriceGeneral(), general * event.getPriceGeneral()));
+                breakdown.add(new SalesByTicketType("VIP", vip, event.getCapacityVip(), 
+                                                  event.getPriceVip(), vip * event.getPriceVip()));
+            } else {
+                breakdown.add(new SalesByTicketType("General", general, 100, 50.0, 0.0));
+                breakdown.add(new SalesByTicketType("VIP", vip, 50, 150.0, 0.0));
             }
         } catch (Exception e) {
             // Add default data if error occurs
@@ -118,12 +168,10 @@ public class DefaultAnalyticsService implements AnalyticsService {
             List<Purchase> purchases = purchaseRepository.findByEvent(eventId);
             
             for (Purchase purchase : purchases) {
-                // Get event name
                 String eventName = eventRepository.findById(eventId)
                     .map(Event::getName)
                     .orElse("Unknown Event");
                 
-                // Get customer name
                 String customerName = userRepository.findById(purchase.getUserId())
                     .map(User::getFullName)
                     .orElse("Unknown Customer");
@@ -132,13 +180,27 @@ public class DefaultAnalyticsService implements AnalyticsService {
                     .map(User::getEmail)
                     .orElse("unknown@email.com");
                 
-                // Determine ticket type based on quantities
-                String ticketType = "Mixed";
-                int totalQuantity = purchase.getQuantityGeneral() + purchase.getQuantityVip();
-                if (purchase.getQuantityVip() > 0 && purchase.getQuantityGeneral() == 0) {
-                    ticketType = "VIP";
-                } else if (purchase.getQuantityGeneral() > 0 && purchase.getQuantityVip() == 0) {
-                    ticketType = "General";
+                // Handle both new and legacy purchase models
+                String ticketType = "General";
+                int totalQuantity = 1;
+                
+                try {
+                    // Try new flexible system
+                    totalQuantity = purchase.getQuantity();
+                    TicketType ticketTypeObj = ticketTypeRepository.findById(purchase.getTicketTypeId()).orElse(null);
+                    if (ticketTypeObj != null) {
+                        ticketType = ticketTypeObj.getName();
+                    }
+                } catch (Exception e) {
+                    // Fallback to legacy system
+                    totalQuantity = purchase.getQuantityGeneral() + purchase.getQuantityVip();
+                    if (purchase.getQuantityVip() > 0 && purchase.getQuantityGeneral() == 0) {
+                        ticketType = "VIP";
+                    } else if (purchase.getQuantityGeneral() > 0 && purchase.getQuantityVip() == 0) {
+                        ticketType = "General";
+                    } else if (purchase.getQuantityVip() > 0 && purchase.getQuantityGeneral() > 0) {
+                        ticketType = "Mixed";
+                    }
                 }
                 
                 transactions.add(new TransactionRecord(
@@ -155,11 +217,10 @@ public class DefaultAnalyticsService implements AnalyticsService {
                 ));
             }
             
-            // Sort by purchase date descending (newest first)
             transactions.sort((a, b) -> b.getPurchaseDateTime().compareTo(a.getPurchaseDateTime()));
             
         } catch (Exception e) {
-            // Return empty list if error occurs
+            System.err.println("Error loading transactions for event " + eventId + ": " + e.getMessage());
         }
         
         return transactions;
@@ -194,7 +255,7 @@ public class DefaultAnalyticsService implements AnalyticsService {
                 summaries.add(getEventSalesSummary(event.getId()));
             }
         } catch (Exception e) {
-            // Return empty list if error occurs
+            System.err.println("Error loading events summary for organizer " + organizerId + ": " + e.getMessage());
         }
         
         return summaries;
@@ -240,7 +301,7 @@ public class DefaultAnalyticsService implements AnalyticsService {
                 }
             }
         } catch (Exception e) {
-            // Return empty map if error occurs
+            System.err.println("Error loading ticket sales data: " + e.getMessage());
         }
         
         return salesData;
@@ -261,7 +322,7 @@ public class DefaultAnalyticsService implements AnalyticsService {
                 }
             }
         } catch (Exception e) {
-            // Return empty map if error occurs
+            System.err.println("Error loading revenue data: " + e.getMessage());
         }
         
         return revenueData;
@@ -275,14 +336,23 @@ public class DefaultAnalyticsService implements AnalyticsService {
             List<Event> events = eventRepository.findByOrganizer(organizerId);
             
             for (Event event : events) {
-                List<TicketType> ticketTypes = ticketTypeRepository.findByEvent(event.getId());
-                
-                for (TicketType ticketType : ticketTypes) {
-                    distribution.merge(ticketType.getName(), ticketType.getSold(), Integer::sum);
+                try {
+                    List<TicketType> ticketTypes = ticketTypeRepository.findByEvent(event.getId());
+                    
+                    for (TicketType ticketType : ticketTypes) {
+                        distribution.merge(ticketType.getName(), ticketType.getSold(), Integer::sum);
+                    }
+                } catch (Exception e) {
+                    // Fallback to legacy
+                    List<Purchase> purchases = purchaseRepository.findByEvent(event.getId());
+                    int general = purchases.stream().mapToInt(Purchase::getQuantityGeneral).sum();
+                    int vip = purchases.stream().mapToInt(Purchase::getQuantityVip).sum();
+                    
+                    distribution.merge("General", general, Integer::sum);
+                    distribution.merge("VIP", vip, Integer::sum);
                 }
             }
         } catch (Exception e) {
-            // Return default distribution if error occurs
             distribution.put("General", 100);
             distribution.put("VIP", 25);
         }
@@ -292,9 +362,7 @@ public class DefaultAnalyticsService implements AnalyticsService {
 
     @Override
     public double getRevenueGrowth(long organizerId, LocalDate startDate, LocalDate endDate) {
-        // Calculate revenue growth between two periods
-        // This is a simplified implementation
-        return 0.0;
+        return 0.0; // Simplified implementation
     }
 
     @Override
@@ -315,7 +383,7 @@ public class DefaultAnalyticsService implements AnalyticsService {
                 }
             }
         } catch (Exception e) {
-            // Return empty map if error occurs
+            System.err.println("Error loading monthly revenue: " + e.getMessage());
         }
         
         return monthlyRevenue;
@@ -332,10 +400,9 @@ public class DefaultAnalyticsService implements AnalyticsService {
                 allTransactions.addAll(getEventTransactions(event.getId()));
             }
             
-            // Sort by purchase date descending
             allTransactions.sort((a, b) -> b.getPurchaseDateTime().compareTo(a.getPurchaseDateTime()));
         } catch (Exception e) {
-            // Return empty list if error occurs
+            System.err.println("Error loading organizer transactions: " + e.getMessage());
         }
         
         return allTransactions;

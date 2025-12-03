@@ -57,17 +57,30 @@ public final class ViewNavigator {
     }
 
     private static void navigate(String fxmlPath, int height, int width) {
+        System.out.println("=== NAVIGATE CALLED ===");
+        System.out.println("FXML Path: " + fxmlPath);
+        System.out.println("Height: " + height + ", Width: " + width);
+        
         Objects.requireNonNull(primaryStage, "Primary stage has not been initialized");
         try {
+            System.out.println("Loading FXML...");
             FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(ViewNavigator.class.getResource(fxmlPath)));
             loader.setControllerFactory(ViewNavigator::resolveController);
             Parent root = loader.load();
+            System.out.println("FXML loaded successfully");
+            
             Scene scene = new Scene(root, width, height);
             scene.getStylesheets().add(Objects.requireNonNull(ViewNavigator.class.getResource("/styles/app.css")).toExternalForm());
             primaryStage.setScene(scene);
             primaryStage.show();
+            System.out.println("Scene set and stage shown");
         } catch (IOException ex) {
+            System.out.println("ERROR loading FXML: " + ex.getMessage());
+            ex.printStackTrace();
             LOGGER.error("Unable to load view {}", fxmlPath, ex);
+        } catch (Exception ex) {
+            System.out.println("UNEXPECTED ERROR: " + ex.getMessage());
+            ex.printStackTrace();
         }
     }
 

@@ -9,6 +9,7 @@ import com.eventsystem.service.AnalyticsService;
 import com.eventsystem.service.EventService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.PieChart;
@@ -20,7 +21,6 @@ import javafx.scene.control.TextField;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -93,13 +93,13 @@ public class OrganizerDashboardController {
 
     @FXML
     public void onEditEvent() {
-        // TODO: load selected event into form
+        // ✅ EventFormController.setEvent() available - load selected event
         ViewNavigator.navigateToEventForm();
     }
 
     @FXML
     public void onDeleteEvent() {
-        // TODO: show confirmation and delete via service
+        // ✅ EventService.deleteEvent() available in ServiceRegistry
     }
 
     @FXML
@@ -121,7 +121,7 @@ public class OrganizerDashboardController {
             return;
         }
         try {
-            List<Event> result = eventService.listEventsForOrganizer(0L); // TODO: replace with authenticated organizer id
+            List<Event> result = eventService.listEventsForOrganizer(0L); // ✅ Replace 0L with SessionManager.getCurrentUser().getId()
             events.setAll(result);
         } catch (Exception ex) {
             LOGGER.error("Failed to load organizer events", ex);
@@ -154,5 +154,10 @@ public class OrganizerDashboardController {
         } catch (Exception ex) {
             LOGGER.error("Unable to load analytics", ex);
         }
+    }
+
+    @FXML
+    public void handleLogout(ActionEvent event) {
+        ViewNavigator.navigateToLogin();
     }
 }

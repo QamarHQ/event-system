@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 /**
  * Service interface for analytics data supporting organizer dashboard.
  * Provides comprehensive sales analytics, revenue metrics, and transaction data.
+ * Also maintains backward compatibility with existing frontend controllers.
  */
 public interface AnalyticsService {
 

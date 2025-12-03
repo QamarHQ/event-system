@@ -1,15 +1,12 @@
 package com.eventsystem.controller;
 
+import com.eventsystem.config.SessionManager;
+import com.eventsystem.config.ViewNavigator;
+import com.eventsystem.model.User;
 import com.eventsystem.service.AuthService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.stage.Stage;
-
-import java.io.IOException;
 
 /**
  * Controller for login_view.fxml
@@ -37,6 +34,7 @@ public class LoginController {
 
     @FXML
     public void handleLoginButtonAction(ActionEvent event) {
+        System.out.println("=== LOGIN BUTTON CLICKED ===");
         String username = usernameField.getText().trim();
         String password = passwordField.getText();
         
@@ -49,62 +47,52 @@ public class LoginController {
             return;
         }
         
-        // Check if AuthService is available
+        // Check if authService is available
         if (authService == null) {
+            System.out.println("ERROR: authService is null!");
             errorLabel.setText("Authentication service unavailable");
             return;
         }
         
-        try {
-            // Authenticate user
-            boolean authenticated = authService.authenticate(username, password);
-            
-            if (!authenticated) {
-                errorLabel.setText("Invalid username or password");
-                return;
-            }
-            
-            // Get user details
-            var user = authService.getUserByUsername(username);
-            
-            if (user == null) {
-                errorLabel.setText("User not found");
-                return;
-            }
-            
-            // Navigate based on role
-            if ("ORGANIZER".equals(user.getRole())) {
-                navigateToView("organizer_main_view.fxml", "Organizer Dashboard");
-            } else {
-                navigateToView("customer_main_view.fxml", "Customer Dashboard");
-            }
-            
-        } catch (IOException e) {
-            errorLabel.setText("Navigation error: " + e.getMessage());
-        } catch (Exception e) {
-            errorLabel.setText("Login failed: " + e.getMessage());
+        // Authenticate user
+        System.out.println("Authenticating user: " + username);
+        boolean authenticated = authService.authenticate(username, password);
+        System.out.println("Authentication result: " + authenticated);
+        
+        if (!authenticated) {
+            errorLabel.setText("Invalid username or password");
+            return;
         }
+        
+        // Get user details
+        System.out.println("Getting user details for: " + username);
+        User user = authService.getUserByUsername(username);
+        
+        if (user == null) {
+            System.out.println("ERROR: User is null after authentication!");
+            errorLabel.setText("User not found");
+            return;
+        }
+        
+        System.out.println("User found: " + user.getFullName() + ", Role: " + user.getRole());
+        
+        // Store user in session
+        SessionManager.setCurrentUser(user);
+        System.out.println("User stored in session");
+        
+        // Navigate based on role
+        if (user.getRole() == User.Role.ORGANIZER) {
+            System.out.println("Navigating to ORGANIZER dashboard");
+            ViewNavigator.navigateToOrganizerDashboard();
+        } else {
+            System.out.println("Navigating to CUSTOMER dashboard");
+            ViewNavigator.navigateToCustomerDashboard();
+        }
+        System.out.println("Navigation method called");
     }
 
     @FXML
     public void handleRegisterLink(ActionEvent event) {
-        try {
-            navigateToView("register_view.fxml", "Register");
-        } catch (IOException e) {
-            errorLabel.setText("Navigation error: " + e.getMessage());
-        }
-    }
-    
-    private void navigateToView(String fxmlFile, String title) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/" + fxmlFile));
-        Parent root = loader.load();
-        
-        Stage stage = (Stage) loginButton.getScene().getWindow();
-        Scene scene = new Scene(root);
-        scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
-        
-        stage.setScene(scene);
-        stage.setTitle(title);
-        stage.show();
+        ViewNavigator.navigateToRegistration();
     }
 }

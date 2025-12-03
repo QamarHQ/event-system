@@ -24,6 +24,11 @@ public class Event {
     private LocalDateTime startDateTime;
     private LocalDateTime endDateTime;
     private boolean isActive = true;
+    private int capacityGeneral;
+    private int capacityVip;
+    private double priceGeneral;
+    private double priceVip;
+    private String imageUrl;  // Path or URL to event image
 
     public Event() {
         // Default constructor for JavaFX / serialization
@@ -43,6 +48,33 @@ public class Event {
         this.location = location;
         this.startDateTime = startDateTime;
         this.endDateTime = endDateTime;
+        this.isActive = true;
+    }
+
+    public Event(long organizerId,
+                 String name,
+                 EventType type,
+                 String description,
+                 String location,
+                 LocalDateTime startDateTime,
+                 LocalDateTime endDateTime,
+                 int capacityGeneral,
+                 int capacityVip,
+                 double priceGeneral,
+                 double priceVip,
+                 String imageUrl) {
+        this.organizerId = organizerId;
+        this.name = name;
+        this.type = type;
+        this.description = description;
+        this.location = location;
+        this.startDateTime = startDateTime;
+        this.endDateTime = endDateTime;
+        this.capacityGeneral = capacityGeneral;
+        this.capacityVip = capacityVip;
+        this.priceGeneral = priceGeneral;
+        this.priceVip = priceVip;
+        this.imageUrl = imageUrl;
         this.isActive = true;
     }
 
@@ -110,6 +142,38 @@ public class Event {
         this.endDateTime = endDateTime;
     }
 
+    public int getCapacityGeneral() {
+        return capacityGeneral;
+    }
+
+    public void setCapacityGeneral(int capacityGeneral) {
+        this.capacityGeneral = capacityGeneral;
+    }
+
+    public int getCapacityVip() {
+        return capacityVip;
+    }
+
+    public void setCapacityVip(int capacityVip) {
+        this.capacityVip = capacityVip;
+    }
+
+    public double getPriceGeneral() {
+        return priceGeneral;
+    }
+
+    public void setPriceGeneral(double priceGeneral) {
+        this.priceGeneral = priceGeneral;
+    }
+
+    public double getPriceVip() {
+        return priceVip;
+    }
+
+    public void setPriceVip(double priceVip) {
+        this.priceVip = priceVip;
+    }
+
     public boolean isActive() {
         return isActive;
     }
@@ -118,8 +182,35 @@ public class Event {
         this.isActive = active;
     }
 
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
     public LocalDate getEventDate() {
         return startDateTime != null ? startDateTime.toLocalDate() : null;
+    }
+
+    /**
+     * Calculate total capacity for this event (General + VIP)
+     */
+    public int getTotalCapacity() {
+        return capacityGeneral + capacityVip;
+    }
+
+    /**
+     * Calculate remaining capacity given the number of tickets sold
+     * @param ticketsSoldGeneral number of general tickets sold
+     * @param ticketsSoldVip number of VIP tickets sold
+     * @return total remaining capacity
+     */
+    public int getRemainingCapacity(int ticketsSoldGeneral, int ticketsSoldVip) {
+        int remainingGeneral = Math.max(0, capacityGeneral - ticketsSoldGeneral);
+        int remainingVip = Math.max(0, capacityVip - ticketsSoldVip);
+        return remainingGeneral + remainingVip;
     }
 
     @Override

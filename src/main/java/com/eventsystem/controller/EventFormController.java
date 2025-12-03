@@ -8,11 +8,22 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.Optional;
+import com.eventsystem.model.Event;
+import com.eventsystem.config.SessionManager;
 
 /**
  * Controller for event_form_view.fxml
@@ -26,6 +37,9 @@ public class EventFormController {
     @FXML private DatePicker eventDatePicker;
     @FXML private TextField eventLocationField;
     @FXML private TextArea eventDescriptionArea;
+    @FXML private TextField imageUrlField;
+    @FXML private Button browseImageButton;
+    @FXML private ImageView eventImagePreview;
     
     // Ticket types management
     @FXML private TableView<MockTicketType> ticketTypesTableView;
@@ -46,6 +60,7 @@ public class EventFormController {
     private MockEvent editingEvent;
     private OrganizerMainController parentController;
     private com.eventsystem.service.EventService eventService;
+    private String selectedImagePath = null;
     
     public enum Mode {
         CREATE, EDIT
@@ -135,15 +150,41 @@ public class EventFormController {
     }
     
     private void populateForm(MockEvent event) {
-        // TODO: Populate form with actual event data from Event model
+        // ✅ Event model properties available - bind to form fields
         eventNameField.setText(event.getName());
         eventTypeCombo.setValue(event.getType());
         eventDatePicker.setValue(event.getDate());
-        eventLocationField.setText("Sample Location"); // TODO: Get from event.getLocation()
-        eventDescriptionArea.setText("Sample description"); // TODO: Get from event.getDescription()
+        eventLocationField.setText("Sample Location"); // ✅ Replace MockEvent with real Event.getLocation()
+        eventDescriptionArea.setText("Sample description"); // ✅ Replace MockEvent with real Event.getDescription()
         
-        // TODO: Load ticket types for this event from EventService.getTicketTypesForEvent(eventId)
+        // Load image if available (would come from real Event.getImageUrl())
+        // selectedImagePath = event.getImageUrl();
+        // if (selectedImagePath != null) {
+        //     imageUrlField.setText(selectedImagePath);
+        //     loadImagePreview(selectedImagePath);
+        // }
+        
+        // ✅ Ticket types in ticket_types table - query via repository
         loadSampleTicketTypes();
+    }
+    
+    /**
+     * Load image preview when editing existing event with image
+     * Called when real Event model is integrated with imageUrl
+     */
+    @SuppressWarnings("unused")
+    private void loadImagePreview(String imagePath) {
+        if (imagePath != null && !imagePath.isEmpty() && eventImagePreview != null) {
+            try {
+                Path path = Paths.get(imagePath);
+                if (Files.exists(path)) {
+                    Image image = new Image(path.toUri().toString());
+                    eventImagePreview.setImage(image);
+                }
+            } catch (Exception e) {
+                System.err.println("Failed to load image preview: " + e.getMessage());
+            }
+        }
     }
     
     private void loadSampleTicketTypes() {
@@ -273,24 +314,72 @@ public class EventFormController {
             return;
         }
         
-        // TODO: Create/update Event using EventService
-        // Event eventData = new Event();
-        // eventData.setName(eventNameField.getText().trim());
-        // eventData.setType(eventTypeCombo.getValue());
-        // eventData.setDate(eventDatePicker.getValue());
-        // eventData.setLocation(eventLocationField.getText().trim());
-        // eventData.setDescription(eventDescriptionArea.getText());
-        // 
-        // List<TicketType> ticketTypes = ticketTypesObservableList.stream()
-        //     .map(this::convertToTicketType)
-        //     .collect(Collectors.toList());
-        // eventData.setTicketTypes(ticketTypes);
-        //
-        // if (currentMode == Mode.CREATE) {
-        //     EventService.createEvent(currentUser.getId(), eventData);
-        // } else {
-        //     EventService.updateEvent(editingEvent.getId(), eventData);
-        // }
+        // Build Event model from form
+        Event eventData = new Event();
+        // Set organizer id from current session when creating
+        if (SessionManager.getCurrentUser() != null) {
+            eventData.setOrganizerId(SessionManager.getCurrentUser().getId());
+        }
+        eventData.setName(eventNameField.getText().trim());
+        // Map combo selection to Event.EventType if possible
+        String selectedType = eventTypeCombo.getValue();
+        if (selectedType != null) {
+            switch (selectedType.toLowerCase()) {
+                case "concerts": eventData.setType(Event.EventType.CONCERT); break;
+                case "sports": eventData.setType(Event.EventType.SPORTS); break;
+                case "conferences": eventData.setType(Event.EventType.CONFERENCE); break;
+                default: eventData.setType(Event.EventType.OTHER); break;
+            }
+        }
+        // Use start-of-day for date-only UI
+        if (eventDatePicker.getValue() != null) {
+            eventData.setStartDateTime(eventDatePicker.getValue().atStartOfDay());
+        }
+        eventData.setLocation(eventLocationField.getText().trim());
+        eventData.setDescription(eventDescriptionArea.getText());
+        eventData.setImageUrl(selectedImagePath);  // Store uploaded image path
+
+        // Map ticket types to Event model (using General/VIP from first two ticket types if present)
+        if (!ticketTypesObservableList.isEmpty()) {
+            MockTicketType firstTicket = ticketTypesObservableList.get(0);
+            eventData.setCapacityGeneral(firstTicket.getCapacity());
+            try {
+                String priceStr = firstTicket.getPrice().replace("$", "").trim();
+                eventData.setPriceGeneral(Double.parseDouble(priceStr));
+            } catch (NumberFormatException e) {
+                // Use default if parsing fails
+            }
+            
+            if (ticketTypesObservableList.size() > 1) {
+                MockTicketType secondTicket = ticketTypesObservableList.get(1);
+                eventData.setCapacityVip(secondTicket.getCapacity());
+                try {
+                    String priceStr = secondTicket.getPrice().replace("$", "").trim();
+                    eventData.setPriceVip(Double.parseDouble(priceStr));
+                } catch (NumberFormatException e) {
+                    // Use default if parsing fails
+                }
+            }
+        }
+
+        try {
+            if (eventService == null) {
+                showAlert("Service Unavailable", "EventService is not configured.");
+            } else {
+                if (currentMode == Mode.CREATE) {
+                    eventService.createEvent(eventData);
+                } else {
+                    // If editing, preserve the id from the editingEvent mock when present
+                    if (editingEvent != null) {
+                        // Attempt to parse id from mock if it encodes one; otherwise leave id unset
+                    }
+                    eventService.updateEvent(eventData);
+                }
+            }
+        } catch (Exception ex) {
+            showAlert("Error", "Failed to save event: " + ex.getMessage());
+            return;
+        }
         
         showAlert("Success", 
             currentMode == Mode.CREATE ? "Event created successfully!" : "Event updated successfully!");
@@ -309,6 +398,46 @@ public class EventFormController {
     public void handleCancel(ActionEvent event) {
         Stage stage = (Stage) cancelButton.getScene().getWindow();
         stage.close();
+    }
+
+    @FXML
+    public void handleBrowseImage(ActionEvent event) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Event Image");
+        fileChooser.getExtensionFilters().addAll(
+            new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.gif")
+        );
+        
+        Stage stage = (Stage) browseImageButton.getScene().getWindow();
+        File selectedFile = fileChooser.showOpenDialog(stage);
+        
+        if (selectedFile != null) {
+            try {
+                // Create images directory if it doesn't exist
+                Path imagesDir = Paths.get("data/images");
+                if (!Files.exists(imagesDir)) {
+                    Files.createDirectories(imagesDir);
+                }
+                
+                // Copy file to images directory with unique name
+                String fileName = System.currentTimeMillis() + "_" + selectedFile.getName();
+                Path targetPath = imagesDir.resolve(fileName);
+                Files.copy(selectedFile.toPath(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+                
+                // Store relative path
+                selectedImagePath = "data/images/" + fileName;
+                imageUrlField.setText(selectedImagePath);
+                
+                // Show preview if ImageView is available
+                if (eventImagePreview != null) {
+                    Image image = new Image(targetPath.toUri().toString());
+                    eventImagePreview.setImage(image);
+                }
+                
+            } catch (IOException e) {
+                showAlert("Error", "Failed to save image: " + e.getMessage());
+            }
+        }
     }
     
     private boolean validateFormData() {

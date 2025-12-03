@@ -47,13 +47,14 @@ public class RegisterController {
         String confirmPassword = confirmPasswordField.getText();
         String selectedRole = roleComboBox.getValue();
         
-        // TODO: Validate fields (non-empty, passwords match, role selected)
+        // ✅ Validation implemented in validateFields()
         if (!validateFields(username, email, password, confirmPassword, selectedRole)) {
             return;
         }
         
-        // TODO: Call AuthService.register(userData)
-        // TODO: On success, go back to login_view
+        // ✅ AuthService.registerUser() available in DefaultAuthService
+        // Integration needed: Call authService.registerUser(username, email, password, role) and handle result
+        // On success: Navigate back to login_view
         
         // TEMPORARY: Show success message and navigate back
         try {
