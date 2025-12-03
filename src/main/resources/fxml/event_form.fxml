@@ -16,13 +16,22 @@
             <TextArea fx:id="descriptionArea" prefRowCount="3" GridPane.rowIndex="2" GridPane.columnIndex="1" />
 
             <Label text="Location" GridPane.rowIndex="3" GridPane.columnIndex="0" />
-            <TextField fx:id="locationField" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+            <HBox spacing="5" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                <TextField fx:id="locationField" HBox.hgrow="ALWAYS" />
+                <Button text="📍 View on Map" onAction="#onViewOnMap" styleClass="secondary-button" />
+            </HBox>
 
-            <Label text="Date" GridPane.rowIndex="4" GridPane.columnIndex="0" />
-            <DatePicker fx:id="datePicker" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+            <Label text="Google Maps Link" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+            <HBox spacing="5" GridPane.rowIndex="4" GridPane.columnIndex="1">
+                <TextField fx:id="mapUrlField" promptText="Paste Google Maps link here (optional)" HBox.hgrow="ALWAYS" />
+                <Button text="🔗 Test Link" onAction="#onTestMapLink" styleClass="secondary-button" />
+            </HBox>
 
-            <Label text="Ticket Types" GridPane.rowIndex="5" GridPane.columnIndex="0" />
-            <VBox spacing="5" GridPane.rowIndex="5" GridPane.columnIndex="1">
+            <Label text="Date" GridPane.rowIndex="5" GridPane.columnIndex="0" />
+            <DatePicker fx:id="datePicker" GridPane.rowIndex="5" GridPane.columnIndex="1" />
+
+            <Label text="Ticket Types" GridPane.rowIndex="6" GridPane.columnIndex="0" />
+            <VBox spacing="5" GridPane.rowIndex="6" GridPane.columnIndex="1">
                 <ListView fx:id="ticketTypesListView" prefHeight="150" />
                 <HBox spacing="10">
                     <Button text="Add" onAction="#onAddTicketType" />

@@ -40,10 +40,14 @@
                     <TextField fx:id="eventLocationField" promptText="Enter location" prefWidth="300" 
                               GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="form-field" />
                     
-                    <Label text="Description:" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                    <Label text="Google Maps URL:" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                    <TextField fx:id="mapUrlField" promptText="https://maps.google.com/?q=..." prefWidth="300" 
+                              GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="form-field" />
+                    
+                    <Label text="Description:" GridPane.rowIndex="5" GridPane.columnIndex="0" />
                     <TextArea fx:id="eventDescriptionArea" promptText="Enter event description" 
                              prefWidth="300" prefRowCount="3" wrapText="true" 
-                             GridPane.rowIndex="4" GridPane.columnIndex="1" styleClass="form-field" />
+                             GridPane.rowIndex="5" GridPane.columnIndex="1" styleClass="form-field" />
                 </GridPane>
                 
                 <!-- Ticket Types Section -->

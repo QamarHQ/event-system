@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS events (
     event_date TEXT NOT NULL,
     latitude REAL,
     longitude REAL,
+    map_url TEXT,
     is_active INTEGER NOT NULL DEFAULT 1,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (organizer_id) REFERENCES users(id) ON DELETE CASCADE

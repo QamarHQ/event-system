@@ -22,19 +22,19 @@ public class JdbcEventRepository implements EventRepository {
 
     // SQL Queries for events table (actual schema)
     private static final String SELECT_ALL_EVENTS = 
-        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active FROM events WHERE is_active = 1";
+        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, map_url, is_active FROM events WHERE is_active = 1 ORDER BY event_date DESC";
     
     private static final String SELECT_EVENT_BY_ID = 
-        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active FROM events WHERE id = ?";
+        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, map_url, is_active FROM events WHERE id = ?";
     
     private static final String SELECT_EVENTS_BY_ORGANIZER = 
-        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active FROM events WHERE organizer_id = ? AND is_active = 1";
+        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, map_url, is_active FROM events WHERE organizer_id = ? AND is_active = 1";
     
     private static final String INSERT_EVENT = 
-        "INSERT INTO events (organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        "INSERT INTO events (organizer_id, title, description, category, event_date, location_name, latitude, longitude, map_url, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     
     private static final String UPDATE_EVENT = 
-        "UPDATE events SET title = ?, description = ?, category = ?, event_date = ?, location_name = ?, latitude = ?, longitude = ? WHERE id = ?";
+        "UPDATE events SET title = ?, description = ?, category = ?, event_date = ?, location_name = ?, latitude = ?, longitude = ?, map_url = ? WHERE id = ?";
     
     private static final String DELETE_EVENT = 
         "UPDATE events SET is_active = 0 WHERE id = ?";
@@ -144,7 +144,7 @@ public class JdbcEventRepository implements EventRepository {
         List<Event> events = new ArrayList<>();
         
         StringBuilder sql = new StringBuilder(
-            "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active FROM events WHERE is_active = 1");
+            "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, map_url, is_active FROM events WHERE is_active = 1");
         
         if (query != null && !query.trim().isEmpty()) {
             sql.append(" AND (title LIKE ? OR description LIKE ? OR category LIKE ?)");
@@ -205,7 +205,8 @@ public class JdbcEventRepository implements EventRepository {
                     statement.setString(6, event.getLocation()); // Maps to 'location_name'
                     statement.setObject(7, event.getLatitude());
                     statement.setObject(8, event.getLongitude());
-                    statement.setInt(9, event.isActive() ? 1 : 0); // SQLite uses INTEGER for boolean
+                    statement.setString(9, event.getMapUrl());
+                    statement.setInt(10, event.isActive() ? 1 : 0); // SQLite uses INTEGER for boolean
                     
                     int affectedRows = statement.executeUpdate();
                     if (affectedRows == 0) {
@@ -255,7 +256,8 @@ public class JdbcEventRepository implements EventRepository {
                     statement.setString(5, event.getLocation()); // Maps to 'location_name'
                     statement.setObject(6, event.getLatitude());
                     statement.setObject(7, event.getLongitude());
-                    statement.setLong(8, event.getId());
+                    statement.setString(8, event.getMapUrl());
+                    statement.setLong(9, event.getId());
                     
                     statement.executeUpdate();
                 }
@@ -339,6 +341,17 @@ public class JdbcEventRepository implements EventRepository {
         } catch (Exception e) {
             // Longitude is optional, ignore errors
             event.setLongitude(null);
+        }
+        
+        // Load Google Maps URL if available
+        try {
+            String mapUrl = resultSet.getString("map_url");
+            if (!resultSet.wasNull() && mapUrl != null) {
+                event.setMapUrl(mapUrl);
+            }
+        } catch (Exception e) {
+            // map_url is optional, ignore errors
+            event.setMapUrl(null);
         }
         
         return event;

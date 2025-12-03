@@ -39,9 +39,6 @@ public class CustomerEventDetailsController {
     @FXML private Label remainingCapacityLabel;
     @FXML private Label statusLabel;
     
-    // Map integration
-    @FXML private WebView mapWebView;
-    
     // Ticket types table
     @FXML private TableView<MockTicketType> ticketTypesTableView;
     @FXML private TableColumn<MockTicketType, String> typeNameColumn;
@@ -140,9 +137,6 @@ public class CustomerEventDetailsController {
         
         // Load event image if available (mock - replace with event.getImageUrl())
         loadEventImage(null);
-        
-        // ✅ MapService.loadMapForAddress() available in ServiceRegistry
-        loadMapView("Central Park, New York");
     }
     
     private void loadEventImage(String imageUrl) {
@@ -170,30 +164,6 @@ public class CustomerEventDetailsController {
             new MockTicketType("VIP Section", "$85.00", "50 Available", 85.0),
             new MockTicketType("Premium Experience", "$120.00", "25 Available", 120.0)
         );
-    }
-    
-    private void loadMapView(String location) {
-        // Only load map if WebView exists in FXML
-        if (mapWebView == null) {
-            return;
-        }
-        
-        // Advanced feature: Google Maps JavaScript API integration
-        String mapHtml = String.format("""
-            <html>
-            <body>
-                <div style="text-align: center; padding: 20px; font-family: Arial, sans-serif;">
-                    <h3>Event Location</h3>
-                    <p>%s</p>
-                    <p style="color: #666; font-style: italic;">
-                        Map integration will be implemented with Google Maps API
-                    </p>
-                </div>
-            </body>
-            </html>
-            """, location);
-        
-        mapWebView.getEngine().loadContent(mapHtml);
     }
 
     @FXML
@@ -271,24 +241,17 @@ public class CustomerEventDetailsController {
 
     @FXML
     public void handleOpenMap(ActionEvent event) {
-        try {
-            // ✅ MapViewController available - load with event location
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/maps_view.fxml"));
-            Parent root = loader.load();
-            
-            // ✅ Pass event.getLocation() to MapViewController
-            // MapController controller = loader.getController();
-            // controller.setLocation(currentEvent.getLocation());
-            
-            Stage stage = new Stage();
-            stage.initModality(Modality.APPLICATION_MODAL);
-            stage.setTitle("Event Location");
-            Scene scene = new Scene(root);
-            scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
-            stage.setScene(scene);
-            stage.show();
-        } catch (IOException e) {
-            showAlert("Navigation Error", "Could not open map: " + e.getMessage());
+        // Open Google Maps URL in browser
+        if (currentEventData != null && currentEventData.getMapUrl() != null && !currentEventData.getMapUrl().isEmpty()) {
+            try {
+                String mapUrl = currentEventData.getMapUrl();
+                // Open in default browser
+                java.awt.Desktop.getDesktop().browse(new java.net.URI(mapUrl));
+            } catch (Exception e) {
+                showAlert("Error", "Could not open map: " + e.getMessage());
+            }
+        } else {
+            showAlert("Map Unavailable", "No Google Maps link available for this event.");
         }
     }
     
@@ -391,11 +354,6 @@ public class CustomerEventDetailsController {
         // Load event image if available
         if (eventImageView != null) {
             loadEventImage(null);
-        }
-        
-        // Load map view with event location
-        if (currentEventData.getLocation() != null) {
-            loadMapView(currentEventData.getLocation());
         }
         
         System.out.println("Event data loaded successfully");

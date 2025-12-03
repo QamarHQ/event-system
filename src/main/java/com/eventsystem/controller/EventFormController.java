@@ -38,6 +38,7 @@ public class EventFormController {
     @FXML private ComboBox<String> eventTypeComboBox;
     @FXML private DatePicker eventDatePicker;
     @FXML private TextField eventLocationField;
+    @FXML private TextField mapUrlField;
     @FXML private TextArea eventDescriptionArea;
     @FXML private TextField imageUrlField;
     @FXML private Button browseImageButton;
@@ -180,6 +181,11 @@ public class EventFormController {
         eventDatePicker.setValue(event.getEventDate());
         eventLocationField.setText(event.getLocation());
         eventDescriptionArea.setText(event.getDescription());
+        
+        // Load Google Maps URL if available
+        if (event.getMapUrl() != null && mapUrlField != null) {
+            mapUrlField.setText(event.getMapUrl());
+        }
         
         // Load image if available (image support not implemented yet)
         // selectedImagePath = event.getImageUrl();
@@ -379,6 +385,10 @@ public class EventFormController {
         }
         eventData.setLocation(eventLocationField.getText().trim());
         eventData.setDescription(eventDescriptionArea.getText());
+        // Set Google Maps URL
+        if (mapUrlField != null && !mapUrlField.getText().trim().isEmpty()) {
+            eventData.setMapUrl(mapUrlField.getText().trim());
+        }
         // Add image support to Event model in future
         // eventData.setImageUrl(selectedImagePath);
 

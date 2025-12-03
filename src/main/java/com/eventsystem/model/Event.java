@@ -22,6 +22,7 @@ public class Event {
     // Additional fields for database compatibility
     private Double latitude;
     private Double longitude;
+    private String mapUrl; // Google Maps link
 
     public Event() {
         // Default constructor for JavaFX
@@ -69,6 +70,9 @@ public class Event {
 
     public Double getLongitude() { return longitude; }
     public void setLongitude(Double longitude) { this.longitude = longitude; }
+
+    public String getMapUrl() { return mapUrl; }
+    public void setMapUrl(String mapUrl) { this.mapUrl = mapUrl; }
 
     @Override
     public String toString() {
