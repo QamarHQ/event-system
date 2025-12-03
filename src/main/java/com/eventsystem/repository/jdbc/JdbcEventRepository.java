@@ -98,23 +98,41 @@ public class JdbcEventRepository implements EventRepository {
     @Override
     public List<Event> findByOrganizer(long organizerId) {
         List<Event> events = new ArrayList<>();
+        System.out.println("=== REPOSITORY findByOrganizer CALLED ===");
+        System.out.println("Looking for events with organizerId: " + organizerId);
         
         try (Connection connection = DatabaseConfig.getConnection();
              PreparedStatement statement = connection.prepareStatement(SELECT_EVENTS_BY_ORGANIZER)) {
             
             statement.setLong(1, organizerId);
+            System.out.println("SQL Query: " + SELECT_EVENTS_BY_ORGANIZER);
+            System.out.println("Parameter: organizerId = " + organizerId);
             
             try (ResultSet resultSet = statement.executeQuery()) {
+                int rowCount = 0;
                 while (resultSet.next()) {
-                    Event event = mapResultSetToEvent(resultSet);
-                    loadTicketTypes(event, connection);
-                    events.add(event);
+                    rowCount++;
+                    System.out.println("Processing row " + rowCount);
+                    try {
+                        Event event = mapResultSetToEvent(resultSet);
+                        System.out.println("Mapped event: " + event.getName());
+                        loadTicketTypes(event, connection);
+                        events.add(event);
+                        System.out.println("Added event to list");
+                    } catch (Exception ex) {
+                        System.out.println("ERROR mapping event: " + ex.getMessage());
+                        ex.printStackTrace();
+                    }
                 }
+                System.out.println("Total rows processed: " + rowCount);
             }
             
             logger.info("Found {} events for organizer {}", events.size(), organizerId);
+            System.out.println("Returning " + events.size() + " events");
             
         } catch (SQLException e) {
+            System.out.println("SQL ERROR: " + e.getMessage());
+            e.printStackTrace();
             logger.error("Error finding events by organizer: {}", organizerId, e);
         }
         
@@ -298,13 +316,30 @@ public class JdbcEventRepository implements EventRepository {
         event.setCategory(resultSet.getString("category"));
         event.setEventDate(LocalDate.parse(resultSet.getString("event_date")));
         event.setLocation(resultSet.getString("location_name")); // Database column is 'location_name'
-        event.setActive(resultSet.getBoolean("is_active"));
         
-        // Optional geographic coordinates
-        Double latitude = resultSet.getObject("latitude", Double.class);
-        Double longitude = resultSet.getObject("longitude", Double.class);
-        event.setLatitude(latitude);
-        event.setLongitude(longitude);
+        // SQLite stores boolean as integer (0/1), so use getInt instead of getBoolean
+        event.setActive(resultSet.getInt("is_active") == 1);
+        
+        // Optional geographic coordinates - handle potential NULL or invalid values
+        try {
+            double lat = resultSet.getDouble("latitude");
+            if (!resultSet.wasNull()) {
+                event.setLatitude(lat);
+            }
+        } catch (Exception e) {
+            // Latitude is optional, ignore errors
+            event.setLatitude(null);
+        }
+        
+        try {
+            double lon = resultSet.getDouble("longitude");
+            if (!resultSet.wasNull()) {
+                event.setLongitude(lon);
+            }
+        } catch (Exception e) {
+            // Longitude is optional, ignore errors
+            event.setLongitude(null);
+        }
         
         return event;
     }

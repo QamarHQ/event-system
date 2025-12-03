@@ -1,5 +1,6 @@
 package com.eventsystem.controller;
 
+import com.eventsystem.config.SessionManager;
 import com.eventsystem.config.ViewNavigator;
 import com.eventsystem.dto.EventSalesSummary;
 import com.eventsystem.dto.SalesByTicketType;
@@ -18,6 +19,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -71,15 +73,50 @@ public class OrganizerDashboardController {
 
     private EventService eventService;
     private AnalyticsService analyticsService;
+    private boolean isInitialized = false;
 
     public void initialize() {
+        System.out.println("=== ORGANIZER DASHBOARD INITIALIZE ===");
+        
+        // Configure table columns
+        eventNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        categoryColumn.setCellValueFactory(new PropertyValueFactory<>("category"));
+        dateColumn.setCellValueFactory(new PropertyValueFactory<>("eventDate"));
+        System.out.println("Table columns configured");
+        
+        // Set placeholder for empty table
+        eventsTable.setPlaceholder(new javafx.scene.control.Label("No events found. Click 'Add' to create an event."));
+        
         eventsTable.setItems(events);
         ticketInventoryChart.setData(pieChartData);
         transactionTable.setItems(transactions);
+        System.out.println("Table items bound to observable lists");
+        
+        isInitialized = true;
+        System.out.println("Initialize complete, isInitialized = true");
+        
+        // Load events if service is already set
+        if (eventService != null) {
+            System.out.println("EventService already available, loading events now");
+            loadEvents();
+        } else {
+            System.out.println("EventService not yet available, will load when set");
+        }
     }
 
     public void setEventService(EventService eventService) {
+        System.out.println("=== SET EVENT SERVICE CALLED ===");
         this.eventService = eventService;
+        System.out.println("EventService set: " + eventService);
+        System.out.println("isInitialized: " + isInitialized);
+        
+        // Load events if initialize has already been called
+        if (isInitialized) {
+            System.out.println("Dashboard initialized, loading events now");
+            loadEvents();
+        } else {
+            System.out.println("Dashboard not yet initialized, will load in initialize()");
+        }
     }
 
     public void setAnalyticsService(AnalyticsService analyticsService) {
@@ -116,14 +153,40 @@ public class OrganizerDashboardController {
     }
 
     private void loadEvents() {
+        System.out.println("=== LOAD EVENTS CALLED ===");
         if (eventService == null) {
+            System.out.println("ERROR: EventService is NULL!");
             LOGGER.warn("EventService not injected");
             return;
         }
+        System.out.println("EventService OK: " + eventService);
+        
+        if (SessionManager.getCurrentUser() == null) {
+            System.out.println("ERROR: No user logged in!");
+            LOGGER.warn("No user logged in");
+            return;
+        }
+        
         try {
-            List<Event> result = eventService.listEventsForOrganizer(0L); // ✅ Replace 0L with SessionManager.getCurrentUser().getId()
+            long organizerId = SessionManager.getCurrentUser().getId();
+            System.out.println("Current user ID: " + organizerId);
+            System.out.println("Calling eventService.getEventsForOrganizer(" + organizerId + ")");
+            
+            List<Event> result = eventService.getEventsForOrganizer(organizerId);
+            System.out.println("Got " + result.size() + " events from service");
+            
+            if (result.size() > 0) {
+                System.out.println("First event: " + result.get(0).getName());
+            }
+            
             events.setAll(result);
+            System.out.println("Events list size after setAll: " + events.size());
+            System.out.println("Table items size: " + eventsTable.getItems().size());
+            
+            LOGGER.info("Loaded {} events for organizer {}", result.size(), organizerId);
         } catch (Exception ex) {
+            System.out.println("ERROR loading events: " + ex.getMessage());
+            ex.printStackTrace();
             LOGGER.error("Failed to load organizer events", ex);
         }
     }

@@ -18,11 +18,11 @@
         </ToolBar>
     </top>
     <left>
-        <TableView fx:id="eventsTable" prefWidth="350" onMouseClicked="#onEventSelectionChanged">
+        <TableView fx:id="eventsTable" prefWidth="400" onMouseClicked="#onEventSelectionChanged">
             <columns>
-                <TableColumn fx:id="eventNameColumn" text="Event" />
-                <TableColumn fx:id="categoryColumn" text="Category" />
-                <TableColumn fx:id="dateColumn" text="Date" />
+                <TableColumn fx:id="eventNameColumn" text="Event" prefWidth="180" />
+                <TableColumn fx:id="categoryColumn" text="Category" prefWidth="120" />
+                <TableColumn fx:id="dateColumn" text="Date" prefWidth="100" />
             </columns>
         </TableView>
     </left>
