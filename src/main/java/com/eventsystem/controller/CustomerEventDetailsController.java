@@ -19,6 +19,8 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.io.InputStream;
+import java.util.Properties;
 
 /**
  * Controller for customer_event_details_view.fxml
@@ -38,6 +40,9 @@ public class CustomerEventDetailsController {
     @FXML private ImageView eventImageView;
     @FXML private Label remainingCapacityLabel;
     @FXML private Label statusLabel;
+    
+    // Map WebView
+    @FXML private WebView mapWebView;
     
     // Ticket types table
     @FXML private TableView<MockTicketType> ticketTypesTableView;
@@ -324,6 +329,61 @@ public class CustomerEventDetailsController {
         }
         
         System.out.println("Event data loaded successfully");
+        
+        // Load Google Map
+        loadGoogleMap();
+    }
+    
+    private void loadGoogleMap() {
+        if (mapWebView == null) {
+            return;
+        }
+        
+        try {
+            // Load API key from config.properties
+            Properties props = new Properties();
+            try (InputStream input = getClass().getClassLoader().getResourceAsStream("config.properties")) {
+                if (input != null) {
+                    props.load(input);
+                }
+            }
+            
+            String apiKey = props.getProperty("google.maps.api.key", "YOUR_API_KEY_HERE");
+            
+            // Get location from current event
+            String location = currentEventData != null && currentEventData.getLocation() != null 
+                ? currentEventData.getLocation() 
+                : "New York, NY";
+            
+            // Use Google Maps Embed API (simplest approach - no JavaScript needed)
+            String mapHtml = String.format("""
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <style>
+                        body, html { margin: 0; padding: 0; height: 100%%; }
+                        iframe { border: 0; width: 100%%; height: 100%%; }
+                    </style>
+                </head>
+                <body>
+                    <iframe
+                        src="https://www.google.com/maps/embed/v1/place?key=%s&q=%s&zoom=15"
+                        allowfullscreen>
+                    </iframe>
+                </body>
+                </html>
+                """, apiKey, java.net.URLEncoder.encode(location, "UTF-8"));
+            
+            mapWebView.getEngine().loadContent(mapHtml);
+            
+        } catch (Exception e) {
+            System.err.println("Failed to load map: " + e.getMessage());
+            // Load fallback
+            String fallback = "<html><body style='text-align:center; padding:50px; font-family:Arial;'>" +
+                "<h3>Map Unavailable</h3><p>Add your Google Maps API key to config.properties</p>" +
+                "</body></html>";
+            mapWebView.getEngine().loadContent(fallback);
+        }
     }
     
     private void loadRealTicketTypes() {

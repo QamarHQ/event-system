@@ -55,6 +55,14 @@
                 
                 <Separator />
                 
+                <!-- Embedded Google Map -->
+                <VBox spacing="10">
+                    <Label text="Event Location" style="-fx-font-size: 14px; -fx-font-weight: bold;" />
+                    <WebView fx:id="mapWebView" prefHeight="300" minHeight="300" maxHeight="300" />
+                </VBox>
+                
+                <Separator />
+                
                 <VBox spacing="15">
                     <Label text="Purchase Tickets" />
                     
