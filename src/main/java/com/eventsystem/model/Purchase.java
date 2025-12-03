@@ -11,6 +11,7 @@ public class Purchase {
     private long id;
     private long customerId;
     private long eventId;
+    private long ticketTypeId;
     private String eventName;
     private String ticketTypeName;
     private int quantity;
@@ -40,6 +41,9 @@ public class Purchase {
 
     public long getEventId() { return eventId; }
     public void setEventId(long eventId) { this.eventId = eventId; }
+
+    public long getTicketTypeId() { return ticketTypeId; }
+    public void setTicketTypeId(long ticketTypeId) { this.ticketTypeId = ticketTypeId; }
 
     public String getEventName() { return eventName; }
     public void setEventName(String eventName) { this.eventName = eventName; }

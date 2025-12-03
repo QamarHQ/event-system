@@ -48,6 +48,7 @@ public class DefaultPurchaseService implements PurchaseService {
         Purchase purchase = new Purchase();
         purchase.setCustomerId(user.getId());
         purchase.setEventId(event.getId());
+        purchase.setTicketTypeId(selectedTicketType.getId());
         purchase.setQuantity(totalQuantity);
         purchase.setTotalAmount(totalPrice);
         purchase.setPurchasedAt(LocalDateTime.now());

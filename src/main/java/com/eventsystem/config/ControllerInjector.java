@@ -49,10 +49,10 @@ public final class ControllerInjector {
             oec.setEventService(ServiceRegistry.eventService());
             oec.setAnalyticsService(ServiceRegistry.analyticsService());
             LOGGER.info("OrganizerEnhancedController services enabled");
-        /* TODO: Re-enable EventFormController after fixing compilation
         } else if (controller instanceof EventFormController) {
-            ((EventFormController) controller).setEventService(ServiceRegistry.eventService());
-        */
+            EventFormController efc = (EventFormController) controller;
+            efc.setEventService(ServiceRegistry.eventService());
+            LOGGER.info("EventFormController service enabled");
         } else if (controller instanceof AnalyticsController) {
             ((AnalyticsController) controller).setAnalyticsService(ServiceRegistry.analyticsService()); // Re-enabled
             LOGGER.info("AnalyticsController service enabled");

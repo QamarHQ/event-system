@@ -1,7 +1,6 @@
 package com.eventsystem.controller;
 
 import com.eventsystem.config.SessionManager;
-import com.eventsystem.config.ViewNavigator;
 import com.eventsystem.model.Event;
 import com.eventsystem.model.TicketType;
 import com.eventsystem.model.User;
@@ -323,16 +322,26 @@ public class OrganizerEnhancedController implements Initializable {
                 return;
             }
             
-            // Create event object for future implementation
-            Event newEvent = new Event();
-            newEvent.setName(name);
-            newEvent.setCategory(category);
-            newEvent.setEventDate(date);
-            newEvent.setLocation(location);
-            newEvent.setDescription(description);
+            // Create or update event object for future implementation
+            Event eventToSave;
+            if (selectedEvent != null) {
+                // Update existing event
+                eventToSave = selectedEvent;
+                logger.info("Updating existing event: {}", selectedEvent.getName());
+            } else {
+                // Create new event
+                eventToSave = new Event();
+                logger.info("Creating new event");
+            }
+            
+            eventToSave.setName(name);
+            eventToSave.setCategory(category);
+            eventToSave.setEventDate(date);
+            eventToSave.setLocation(location);
+            eventToSave.setDescription(description);
             
             // For now, just show success message
-            showAlert("Event would be saved: " + newEvent.toString() + " (Mock - backend integration needed)");
+            showAlert("Event would be saved: " + eventToSave.toString() + " (Mock - backend integration needed)");
             logger.info("Event save requested: {}", name);
             
         } catch (Exception e) {
@@ -350,10 +359,13 @@ public class OrganizerEnhancedController implements Initializable {
     @FXML
     private void handleDeleteEvent(ActionEvent event) {
         Event selected = eventsTable.getSelectionModel().getSelectedItem();
-        if (selected != null) {
+        if (selected != null && selected == selectedEvent) {
             // TODO: Implement confirmation dialog and deletion
             showAlert("Event deletion will be implemented with backend integration");
             logger.info("Event deletion requested: {}", selected.getName());
+        } else if (selectedEvent != null) {
+            showAlert("Event deletion will be implemented with backend integration");
+            logger.info("Event deletion requested: {}", selectedEvent.getName());
         }
     }
     

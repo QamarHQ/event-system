@@ -28,6 +28,7 @@ import java.util.Map;
  */
 public class DefaultAnalyticsService implements AnalyticsService {
 
+    @SuppressWarnings("unused") // Reserved for future database integration
     private final PurchaseRepository purchaseRepository;
 
     public DefaultAnalyticsService(PurchaseRepository purchaseRepository) {

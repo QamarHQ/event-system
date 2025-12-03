@@ -408,16 +408,14 @@ public class EventFormController {
             parentController.refreshEventsData();
         }
         
-        // Close this window
-        Stage stage = (Stage) saveButton.getScene().getWindow();
-        stage.close();
+        // Navigate back to organizer dashboard instead of closing
+        com.eventsystem.config.ViewNavigator.navigateToOrganizerDashboard();
     }
 
     @FXML
     public void handleCancel(ActionEvent event) {
-        // Get the stage from the event source since cancelButton might be null
-        Stage stage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
-        stage.close();
+        // Navigate back to organizer dashboard instead of closing
+        com.eventsystem.config.ViewNavigator.navigateToOrganizerDashboard();
     }
 
     @FXML

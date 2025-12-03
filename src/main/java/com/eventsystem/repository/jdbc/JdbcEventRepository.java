@@ -187,7 +187,7 @@ public class JdbcEventRepository implements EventRepository {
                     statement.setString(6, event.getLocation()); // Maps to 'location_name'
                     statement.setObject(7, event.getLatitude());
                     statement.setObject(8, event.getLongitude());
-                    statement.setBoolean(9, event.isActive());
+                    statement.setInt(9, event.isActive() ? 1 : 0); // SQLite uses INTEGER for boolean
                     
                     int affectedRows = statement.executeUpdate();
                     if (affectedRows == 0) {

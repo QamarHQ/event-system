@@ -34,7 +34,7 @@ public class JdbcPurchaseRepository implements PurchaseRepository {
             
             statement.setLong(1, purchase.getCustomerId());
             statement.setLong(2, purchase.getEventId());
-            statement.setLong(3, 1); // TODO: Get actual ticket_type_id from ticketTypeName
+            statement.setLong(3, purchase.getTicketTypeId());
             statement.setInt(4, purchase.getQuantity());
             statement.setBigDecimal(5, purchase.getTotalAmount());
             statement.setString(6, purchase.getPurchasedAt() != null ? 
@@ -140,6 +140,7 @@ public class JdbcPurchaseRepository implements PurchaseRepository {
         purchase.setId(resultSet.getLong("id"));
         purchase.setCustomerId(resultSet.getLong("user_id"));
         purchase.setEventId(resultSet.getLong("event_id"));
+        purchase.setTicketTypeId(resultSet.getLong("ticket_type_id"));
         purchase.setQuantity(resultSet.getInt("quantity"));
         purchase.setTotalAmount(resultSet.getBigDecimal("total_price"));
         purchase.setStatus(resultSet.getString("status"));
