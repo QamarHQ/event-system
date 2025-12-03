@@ -15,4 +15,6 @@ public interface FavoriteRepository {
     void delete(long customerId, long eventId) throws SQLException;
 
     List<Favorite> findByCustomer(long customerId) throws SQLException;
+    
+    boolean isFavorite(long customerId, long eventId) throws SQLException;
 }

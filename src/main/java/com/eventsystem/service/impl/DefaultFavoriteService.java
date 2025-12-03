@@ -83,9 +83,7 @@ public class DefaultFavoriteService implements FavoriteService {
         }
 
         try {
-            return favoriteRepository.findByCustomer(userId)
-                    .stream()
-                    .anyMatch(fav -> fav.getEventId() == eventId);
+            return favoriteRepository.isFavorite(userId, eventId);
         } catch (SQLException e) {
             throw new RuntimeException("Failed to check favorite status", e);
         }

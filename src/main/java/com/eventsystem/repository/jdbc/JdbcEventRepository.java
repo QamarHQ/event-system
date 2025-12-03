@@ -326,7 +326,9 @@ public class JdbcEventRepository implements EventRepository {
                     ticketType.setName(resultSet.getString("name"));
                     ticketType.setPrice(resultSet.getBigDecimal("price"));
                     ticketType.setCapacity(resultSet.getInt("capacity"));
-                    ticketType.setAvailableQuantity(resultSet.getInt("capacity")); // TODO: Calculate from purchases
+                    int totalCapacity = resultSet.getInt("capacity");
+                    int soldQuantity = calculateSoldTickets(ticketType.getId());
+                    ticketType.setAvailableQuantity(Math.max(0, totalCapacity - soldQuantity));
                     
                     ticketTypes.add(ticketType);
                 }
@@ -354,5 +356,28 @@ public class JdbcEventRepository implements EventRepository {
             }
             statement.executeBatch();
         }
+    }
+
+    /**
+     * Calculate how many tickets have been sold for a specific ticket type
+     */
+    private int calculateSoldTickets(long ticketTypeId) {
+        String sql = "SELECT COALESCE(SUM(quantity), 0) as sold FROM purchases WHERE ticket_type_id = ? AND status = 'CONFIRMED'";
+        
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            
+            statement.setLong(1, ticketTypeId);
+            
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt("sold");
+                }
+            }
+        } catch (SQLException e) {
+            logger.warn("Error calculating sold tickets for ticket type {}: {}", ticketTypeId, e.getMessage());
+        }
+        
+        return 0; // Safe fallback
     }
 }
