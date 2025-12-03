@@ -1,5 +1,7 @@
 package com.eventsystem.controller;
 
+import com.eventsystem.model.Event;
+import com.eventsystem.service.EventService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -16,6 +18,7 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Controller for customer_main_view.fxml
@@ -37,12 +40,12 @@ public class CustomerMainController {
     @FXML private TextField searchField;
     @FXML private ComboBox<String> categoryFilter;
     @FXML private DatePicker dateFilter;
-    @FXML private TableView<MockEvent> eventsTableView;
-    @FXML private TableColumn<MockEvent, String> nameColumn;
-    @FXML private TableColumn<MockEvent, String> typeColumn;
-    @FXML private TableColumn<MockEvent, LocalDate> dateColumn;
-    @FXML private TableColumn<MockEvent, String> locationColumn;
-    @FXML private TableColumn<MockEvent, String> priceColumn;
+    @FXML private TableView<Event> eventsTableView;
+    @FXML private TableColumn<Event, String> nameColumn;
+    @FXML private TableColumn<Event, String> typeColumn;
+    @FXML private TableColumn<Event, LocalDate> dateColumn;
+    @FXML private TableColumn<Event, String> locationColumn;
+    @FXML private TableColumn<Event, String> priceColumn;
     @FXML private Button viewDetailsButton;
     @FXML private Button likeButton;
     
@@ -56,21 +59,26 @@ public class CustomerMainController {
     @FXML private TableColumn<MockTicket, String> ticketStatusColumn;
     
     // Saved Events controls
-    @FXML private TableView<MockEvent> savedEventsTableView;
-    @FXML private TableColumn<MockEvent, String> savedNameColumn;
-    @FXML private TableColumn<MockEvent, String> savedTypeColumn;
-    @FXML private TableColumn<MockEvent, LocalDate> savedDateColumn;
-    @FXML private TableColumn<MockEvent, String> savedLocationColumn;
+    @FXML private TableView<Event> savedEventsTableView;
+    @FXML private TableColumn<Event, String> savedNameColumn;
+    @FXML private TableColumn<Event, String> savedTypeColumn;
+    @FXML private TableColumn<Event, LocalDate> savedDateColumn;
+    @FXML private TableColumn<Event, String> savedLocationColumn;
 
     // Data
-    private final ObservableList<MockEvent> eventsObservableList = FXCollections.observableArrayList();
+    private final ObservableList<Event> eventsObservableList = FXCollections.observableArrayList();
     private final ObservableList<MockTicket> ticketsObservableList = FXCollections.observableArrayList();
-    private final ObservableList<MockEvent> savedEventsObservableList = FXCollections.observableArrayList();
+    private final ObservableList<Event> savedEventsObservableList = FXCollections.observableArrayList();
     
-    private FilteredList<MockEvent> filteredEvents;
+    private FilteredList<Event> filteredEvents;
+    
+    // Services
+    private EventService eventService;
+    private boolean isInitialized = false;
 
     @FXML
     public void initialize() {
+        System.out.println("=== CUSTOMER MAIN CONTROLLER INITIALIZE ===");
         setupBrowseEventsTab();
         setupMyTicketsTab();
         setupSavedEventsTab();
@@ -78,17 +86,41 @@ public class CustomerMainController {
         // Show browse events by default
         showBrowseEvents();
         
-        // ✅ EventService.searchEvents() available in ServiceRegistry
-        loadMockData();
+        isInitialized = true;
+        
+        // Load real events if service is already set
+        if (eventService != null) {
+            System.out.println("EventService already available, loading events now");
+            loadAllEvents();
+        } else {
+            System.out.println("EventService not yet available, will load when set");
+        }
+    }
+    
+    public void setEventService(EventService eventService) {
+        System.out.println("=== SET EVENT SERVICE CALLED (CustomerMain) ===");
+        this.eventService = eventService;
+        System.out.println("EventService set: " + eventService);
+        System.out.println("isInitialized: " + isInitialized);
+        
+        // Load events if initialize has already been called
+        if (isInitialized) {
+            System.out.println("Dashboard initialized, loading events now");
+            loadAllEvents();
+        } else {
+            System.out.println("Dashboard not yet initialized, will load in initialize()");
+        }
     }
     
     private void setupBrowseEventsTab() {
-        // Setup table columns
+        // Setup table columns - using Event model properties
         nameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
-        typeColumn.setCellValueFactory(new PropertyValueFactory<>("type"));
-        dateColumn.setCellValueFactory(new PropertyValueFactory<>("date"));
+        typeColumn.setCellValueFactory(new PropertyValueFactory<>("category"));
+        dateColumn.setCellValueFactory(new PropertyValueFactory<>("eventDate"));
         locationColumn.setCellValueFactory(new PropertyValueFactory<>("location"));
-        priceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
+        priceColumn.setCellValueFactory(cellData -> {
+            return new javafx.beans.property.SimpleStringProperty("View Details");
+        });
         
         // Setup filtering
         filteredEvents = new FilteredList<>(eventsObservableList, p -> true);
@@ -107,13 +139,13 @@ public class CustomerMainController {
         });
         
         // Bind filtered list to TableView
-        SortedList<MockEvent> sortedEvents = new SortedList<>(filteredEvents);
+        SortedList<Event> sortedEvents = new SortedList<>(filteredEvents);
         sortedEvents.comparatorProperty().bind(eventsTableView.comparatorProperty());
         eventsTableView.setItems(sortedEvents);
         
         // Populate category filter
         categoryFilter.setItems(FXCollections.observableArrayList(
-            "All", "Concerts", "Sports", "Conferences", "Theater", "Festivals"
+            "All", "CONCERT", "SPORTS", "CONFERENCE", "THEATER", "OTHER"
         ));
         categoryFilter.setValue("All");
     }
@@ -149,7 +181,7 @@ public class CustomerMainController {
             if (searchText != null && !searchText.isEmpty()) {
                 String lowerCaseFilter = searchText.toLowerCase();
                 if (!event.getName().toLowerCase().contains(lowerCaseFilter) &&
-                    !event.getType().toLowerCase().contains(lowerCaseFilter) &&
+                    !event.getCategory().toLowerCase().contains(lowerCaseFilter) &&
                     !event.getLocation().toLowerCase().contains(lowerCaseFilter)) {
                     return false;
                 }
@@ -157,18 +189,44 @@ public class CustomerMainController {
             
             // Category filter
             if (selectedCategory != null && !selectedCategory.equals("All")) {
-                if (!event.getType().equals(selectedCategory)) {
+                if (!event.getCategory().equals(selectedCategory)) {
                     return false;
                 }
             }
             
             // Date filter
-            if (selectedDate != null && !event.getDate().equals(selectedDate)) {
+            if (selectedDate != null && !event.getEventDate().equals(selectedDate)) {
                 return false;
             }
             
             return true;
         });
+    }
+    
+    private void loadAllEvents() {
+        System.out.println("=== LOAD ALL EVENTS CALLED (CustomerMain) ===");
+        if (eventService == null) {
+            System.out.println("ERROR: EventService is NULL!");
+            return;
+        }
+        System.out.println("EventService OK: " + eventService);
+        
+        try {
+            System.out.println("Calling eventService.getAllEvents()");
+            List<Event> result = eventService.getAllEvents();
+            System.out.println("Got " + result.size() + " events from service");
+            
+            if (result.size() > 0) {
+                System.out.println("First event: " + result.get(0).getName());
+            }
+            
+            eventsObservableList.setAll(result);
+            System.out.println("Events list size after setAll: " + eventsObservableList.size());
+            System.out.println("TableView items size: " + eventsTableView.getItems().size());
+        } catch (Exception ex) {
+            System.out.println("ERROR loading events: " + ex.getMessage());
+            ex.printStackTrace();
+        }
     }
 
     // Navigation methods
@@ -229,7 +287,7 @@ public class CustomerMainController {
 
     @FXML
     public void handleViewDetails(ActionEvent event) {
-        MockEvent selectedEvent = eventsTableView.getSelectionModel().getSelectedItem();
+        Event selectedEvent = eventsTableView.getSelectionModel().getSelectedItem();
         if (selectedEvent == null) {
             showAlert("No Selection", "Please select an event to view details.");
             return;
@@ -258,7 +316,7 @@ public class CustomerMainController {
 
     @FXML
     public void handleLikeEvent(ActionEvent event) {
-        MockEvent selectedEvent = eventsTableView.getSelectionModel().getSelectedItem();
+        Event selectedEvent = eventsTableView.getSelectionModel().getSelectedItem();
         if (selectedEvent == null) {
             showAlert("No Selection", "Please select an event to save.");
             return;
@@ -271,7 +329,7 @@ public class CustomerMainController {
 
     @FXML
     public void handleViewSavedDetails(ActionEvent event) {
-        MockEvent selectedEvent = savedEventsTableView.getSelectionModel().getSelectedItem();
+        Event selectedEvent = savedEventsTableView.getSelectionModel().getSelectedItem();
         if (selectedEvent == null) {
             showAlert("No Selection", "Please select an event to view details.");
             return;
@@ -282,7 +340,7 @@ public class CustomerMainController {
 
     @FXML
     public void handleRemoveSaved(ActionEvent event) {
-        MockEvent selectedEvent = savedEventsTableView.getSelectionModel().getSelectedItem();
+        Event selectedEvent = savedEventsTableView.getSelectionModel().getSelectedItem();
         if (selectedEvent == null) {
             showAlert("No Selection", "Please select an event to remove.");
             return;
@@ -309,21 +367,7 @@ public class CustomerMainController {
         }
     }
     
-    private void loadMockData() {
-        // Mock events data for testing UI
-        eventsObservableList.addAll(
-            new MockEvent("Summer Music Festival", "Concerts", LocalDate.of(2025, 7, 15), "Central Park", "$45.00"),
-            new MockEvent("Tech Conference 2025", "Conferences", LocalDate.of(2025, 6, 20), "Convention Center", "$120.00"),
-            new MockEvent("Basketball Championship", "Sports", LocalDate.of(2025, 8, 10), "Sports Arena", "$75.00"),
-            new MockEvent("Shakespeare in the Park", "Theater", LocalDate.of(2025, 7, 25), "Outdoor Theater", "$25.00")
-        );
-        
-        // Mock tickets data
-        ticketsObservableList.addAll(
-            new MockTicket("Jazz Night", LocalDate.of(2025, 5, 15), 2, "$60.00", "Confirmed"),
-            new MockTicket("Food Festival", LocalDate.of(2025, 4, 20), 1, "$30.00", "Completed")
-        );
-    }
+    // Removed loadMockData() - now using real events from database via EventService
     
     private void showAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
@@ -333,29 +377,7 @@ public class CustomerMainController {
         alert.showAndWait();
     }
 
-    // Mock data classes for UI testing
-    public static class MockEvent {
-        private final String name;
-        private final String type;
-        private final LocalDate date;
-        private final String location;
-        private final String price;
-
-        public MockEvent(String name, String type, LocalDate date, String location, String price) {
-            this.name = name;
-            this.type = type;
-            this.date = date;
-            this.location = location;
-            this.price = price;
-        }
-
-        public String getName() { return name; }
-        public String getType() { return type; }
-        public LocalDate getDate() { return date; }
-        public String getLocation() { return location; }
-        public String getPrice() { return price; }
-    }
-
+    // Mock data class for tickets - will be replaced with real Purchase model later
     public static class MockTicket {
         private final String eventName;
         private final LocalDate eventDate;

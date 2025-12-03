@@ -39,6 +39,10 @@ public final class ControllerInjector {
             cdc.setEventService(ServiceRegistry.eventService()); // Re-enabled
             cdc.setPurchaseService(ServiceRegistry.purchaseService()); // Re-enabled
             LOGGER.info("CustomerDashboardController services enabled");
+        } else if (controller instanceof CustomerMainController) {
+            CustomerMainController cmc = (CustomerMainController) controller;
+            cmc.setEventService(ServiceRegistry.eventService());
+            LOGGER.info("CustomerMainController services enabled");
         } else if (controller instanceof OrganizerDashboardController) {
             OrganizerDashboardController odc = (OrganizerDashboardController) controller;
             odc.setEventService(ServiceRegistry.eventService()); // Re-enabled

@@ -32,13 +32,37 @@ public class CustomerDashboardController {
 
     private EventService eventService;
     private PurchaseService purchaseService;
+    private boolean isInitialized = false;
 
     public void initialize() {
+        System.out.println("=== CUSTOMER DASHBOARD INITIALIZE ===");
         eventListView.setItems(events);
+        System.out.println("ListView items bound to observable list");
+        
+        isInitialized = true;
+        
+        // Load events if service is already set
+        if (eventService != null) {
+            System.out.println("EventService already available, loading events now");
+            loadAllEvents();
+        } else {
+            System.out.println("EventService not yet available, will load when set");
+        }
     }
 
     public void setEventService(EventService eventService) {
+        System.out.println("=== SET EVENT SERVICE CALLED (Customer) ===");
         this.eventService = eventService;
+        System.out.println("EventService set: " + eventService);
+        System.out.println("isInitialized: " + isInitialized);
+        
+        // Load events if initialize has already been called
+        if (isInitialized) {
+            System.out.println("Dashboard initialized, loading events now");
+            loadAllEvents();
+        } else {
+            System.out.println("Dashboard not yet initialized, will load in initialize()");
+        }
     }
 
     public void setPurchaseService(PurchaseService purchaseService) {
@@ -91,6 +115,36 @@ public class CustomerDashboardController {
             List<Event> data = eventService.searchEvents(query, LocalDate.now());
             events.setAll(data);
         } catch (Exception ex) {
+            LOGGER.error("Failed to load events", ex);
+        }
+    }
+
+    private void loadAllEvents() {
+        System.out.println("=== LOAD ALL EVENTS CALLED (Customer) ===");
+        if (eventService == null) {
+            System.out.println("ERROR: EventService is NULL!");
+            LOGGER.warn("EventService not injected");
+            return;
+        }
+        System.out.println("EventService OK: " + eventService);
+        
+        try {
+            System.out.println("Calling eventService.getAllEvents()");
+            List<Event> result = eventService.getAllEvents();
+            System.out.println("Got " + result.size() + " events from service");
+            
+            if (result.size() > 0) {
+                System.out.println("First event: " + result.get(0).getName());
+            }
+            
+            events.setAll(result);
+            System.out.println("Events list size after setAll: " + events.size());
+            System.out.println("ListView items size: " + eventListView.getItems().size());
+            
+            LOGGER.info("Loaded {} events for customer dashboard", result.size());
+        } catch (Exception ex) {
+            System.out.println("ERROR loading events: " + ex.getMessage());
+            ex.printStackTrace();
             LOGGER.error("Failed to load events", ex);
         }
     }
