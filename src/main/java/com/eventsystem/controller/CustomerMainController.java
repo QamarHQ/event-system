@@ -505,8 +505,6 @@ public class CustomerMainController {
         ViewNavigator.navigateToLogin();
     }
     
-    // Removed loadMockData() - now using real events from database via EventService
-    
     private void showAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
@@ -515,7 +513,6 @@ public class CustomerMainController {
         alert.showAndWait();
     }
 
-    // Mock data class for tickets - will be replaced with real Purchase model later
     public static class MockTicket {
         private final String eventName;
         private final LocalDate eventDate;

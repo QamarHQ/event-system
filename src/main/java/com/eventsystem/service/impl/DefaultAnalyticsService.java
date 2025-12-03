@@ -3,8 +3,11 @@ package com.eventsystem.service.impl;
 import com.eventsystem.dto.EventSalesSummary;
 import com.eventsystem.dto.SalesByTicketType;
 import com.eventsystem.dto.TransactionRecord;
+import com.eventsystem.model.Event;
+import com.eventsystem.model.TicketType;
 import com.eventsystem.repository.PurchaseRepository;
 import com.eventsystem.service.AnalyticsService;
+import com.eventsystem.service.EventService;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -15,11 +18,13 @@ import java.util.Map;
 
 public class DefaultAnalyticsService implements AnalyticsService {
 
-    @SuppressWarnings("unused") // Reserved for future database integration
+    @SuppressWarnings("unused")
     private final PurchaseRepository purchaseRepository;
+    private final EventService eventService;
 
-    public DefaultAnalyticsService(PurchaseRepository purchaseRepository) {
+    public DefaultAnalyticsService(PurchaseRepository purchaseRepository, EventService eventService) {
         this.purchaseRepository = purchaseRepository;
+        this.eventService = eventService;
     }
 
     @Override
@@ -38,8 +43,24 @@ public class DefaultAnalyticsService implements AnalyticsService {
                 }
             }
             
-            // For remaining tickets, we'd need ticket capacity data - using 0 for now
+            // Calculate remaining tickets from event's ticket types
             int ticketsRemaining = 0;
+            try {
+                Event event = eventService.getEventById(eventId);
+                if (event != null && event.getTicketTypes() != null) {
+                    int totalCapacity = 0;
+                    for (TicketType ticketType : event.getTicketTypes()) {
+                        totalCapacity += ticketType.getCapacity();
+                    }
+                    ticketsRemaining = totalCapacity - ticketsSold;
+                    // Make sure it's not negative
+                    if (ticketsRemaining < 0) {
+                        ticketsRemaining = 0;
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("Error calculating remaining tickets: " + e.getMessage());
+            }
             
             return new EventSalesSummary("Event #" + eventId, ticketsSold, ticketsRemaining, revenue);
             

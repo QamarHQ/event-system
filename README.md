@@ -2,19 +2,18 @@
 
 My final project for the programming class. It's a JavaFX app for managing events where organizers can create events and customers can browse and buy tickets.
 
-## How to Run
+## Setup & Run
 
-You need Java 21 and Maven installed.
+Prereqs:
+- JDK 21 on your PATH
+- Maven 3.9+ on your PATH
 
-Just run this from the project folder:
-
+From the project root:
 ```bash
-chmod +x run.sh
+chmod +x run.sh   # first time only
 ./run.sh
 ```
-
-Or if that doesn't work:
-
+The script detects your OS/arch for JavaFX and runs `mvn clean javafx:run` with the right flags. If you prefer to run Maven directly:
 ```bash
 mvn clean javafx:run
 ```

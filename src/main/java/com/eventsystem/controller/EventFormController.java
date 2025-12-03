@@ -60,8 +60,7 @@ public class EventFormController {
     // Data
     private final ObservableList<MockTicketType> ticketTypesObservableList = FXCollections.observableArrayList();
     private Mode currentMode = Mode.CREATE;
-    private MockEvent editingEvent;
-    private Long editingEventId = null;  // Store the real event ID when editing
+    private Long editingEventId = null;
     private OrganizerMainController parentController;
     private com.eventsystem.service.EventService eventService;
     private String selectedImagePath = null;
@@ -155,16 +154,6 @@ public class EventFormController {
         updateUIForMode();
     }
     
-    public void setEvent(Event event) {
-        // Convert Event to MockEvent for backward compatibility
-        if (event != null) {
-            this.editingEvent = new MockEvent(event.getName(), event.getCategory(), event.getEventDate());
-            populateForm(event);
-        } else {
-            this.editingEvent = null;
-        }
-    }
-    
     public void setParentController(OrganizerMainController parentController) {
         this.parentController = parentController;
     }
@@ -186,13 +175,6 @@ public class EventFormController {
         if (event.getMapUrl() != null && mapUrlField != null) {
             mapUrlField.setText(event.getMapUrl());
         }
-        
-        // Load image if available (image support not implemented yet)
-        // selectedImagePath = event.getImageUrl();
-        // if (selectedImagePath != null) {
-        //     imageUrlField.setText(selectedImagePath);
-        //     loadImagePreview(selectedImagePath);
-        // }
         
         // Load ticket types from Event model
         loadTicketTypesFromEvent(event);
@@ -522,23 +504,6 @@ public class EventFormController {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
-    }
-
-    // Mock data class for UI testing
-    public static class MockEvent {
-        private final String name;
-        private final String type;
-        private final LocalDate date;
-
-        public MockEvent(String name, String type, LocalDate date) {
-            this.name = name;
-            this.type = type;
-            this.date = date;
-        }
-
-        public String getName() { return name; }
-        public String getType() { return type; }
-        public LocalDate getDate() { return date; }
     }
 
     public static class MockTicketType {

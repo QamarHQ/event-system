@@ -54,11 +54,7 @@ public class CustomerEventDetailsController {
 
     private final ObservableList<MockTicketType> ticketTypesObservableList = FXCollections.observableArrayList();
     
-    // Real event data passed from customer dashboard
     private Event currentEventData;
-    
-    // ✅ MockEvent currently used - replace with real Event from ServiceRegistry.eventService()
-    private MockEvent currentEvent;
 
     @FXML
     public void initialize() {
@@ -196,8 +192,6 @@ public class CustomerEventDetailsController {
     }
     
     private void processPurchase(MockTicketType ticketType, int quantity) {
-        // ✅ PurchaseService.createPurchase() available in ServiceRegistry
-        
         // Show success dialog
         Alert successDialog = new Alert(Alert.AlertType.INFORMATION);
         successDialog.setTitle("Purchase Successful");
@@ -218,11 +212,6 @@ public class CustomerEventDetailsController {
 
     @FXML
     public void handleSaveEvent(ActionEvent event) {
-        // ✅ FavoriteService implementation available in ServiceRegistry
-        // Note: This controller currently uses MockEvent. To integrate with database:
-        // 1. Replace MockEvent with real Event model
-        // 2. Load event from EventService
-        // 3. Call: favoriteService.addToFavorites(SessionManager.getCurrentUser(), realEvent)
         showAlert("Success", "Event saved to your favorites!");
     }
 
@@ -269,36 +258,14 @@ public class CustomerEventDetailsController {
     @FXML
     public void handleBack(ActionEvent event) {
         try {
-            // Get the current stage from any available node
-            Stage stage = null;
-            if (event.getSource() instanceof javafx.scene.Node) {
-                stage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
-            }
-            
-            if (stage != null) {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/customer_main_view.fxml"));
-                Parent root = loader.load();
-                
-                Scene scene = new Scene(root);
-                scene.getStylesheets().add(getClass().getResource("/styles/app.css").toExternalForm());
-                stage.setScene(scene);
-                stage.setTitle("Event System - Customer Dashboard");
-                stage.show();
-            }
-        } catch (IOException e) {
+            // Use ViewNavigator to properly navigate back with dependency injection
+            com.eventsystem.config.ViewNavigator.navigateToCustomerDashboard();
+        } catch (Exception e) {
             e.printStackTrace();
             showAlert("Navigation Error", "Could not return to dashboard: " + e.getMessage());
         }
     }
     
-    // Method to set event data (called by previous controller)
-    public void setEvent(MockEvent event) {
-        this.currentEvent = event;
-        // ✅ Replace mock data loading with EventService.findById()
-        loadEventData();
-    }
-    
-    // Method to set real event data from customer dashboard
     public void setEventData(Event event) {
         this.currentEventData = event;
         loadRealEventData();
@@ -381,33 +348,12 @@ public class CustomerEventDetailsController {
         }
     }
     
-    private void loadEventData() {
-        if (currentEvent != null) {
-            // ✅ Bind real Event model properties to UI labels
-            if (eventNameLabel != null) {
-                eventNameLabel.setText(currentEvent.getName());
-            }
-            // Update other fields based on currentEvent
-        }
-    }
-    
     private void showAlert(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
-    }
-
-    // Mock data classes
-    public static class MockEvent {
-        private final String name;
-        
-        public MockEvent(String name) {
-            this.name = name;
-        }
-        
-        public String getName() { return name; }
     }
 
     public static class MockTicketType {

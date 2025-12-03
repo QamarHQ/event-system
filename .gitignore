@@ -25,3 +25,4 @@ dependency-reduced-pom.xml
 # Build artifacts
 event-system.db
 app.log
+target/

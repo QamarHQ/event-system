@@ -40,11 +40,6 @@ public class SimplifiedOrganizerController implements Initializable {
     @FXML private Button saveEventButton;
     @FXML private Button cancelButton;
     
-    // Services - Currently using mock data
-    // private EventService eventService;
-    // private SessionManager sessionManager;
-    // private ViewNavigator viewNavigator;
-    
     // Data
     private ObservableList<Event> events = FXCollections.observableArrayList();
     private Event selectedEvent;
@@ -53,20 +48,9 @@ public class SimplifiedOrganizerController implements Initializable {
     public void initialize(URL location, ResourceBundle resources) {
         logger.info("Initializing SimplifiedOrganizerController");
         
-        // Initialize form data
-        // For now, create placeholder instances
-        initializeServices();
-        
         setupEventTable();
         setupEventForm();
-        loadMockEvents(); // Using mock data for now
-    }
-    
-    private void initializeServices() {
-        // Services will be injected by ControllerInjector
-        // this.eventService = ServiceRegistry.getEventService();
-        // this.sessionManager = ServiceRegistry.getSessionManager();
-        // this.viewNavigator = ServiceRegistry.getViewNavigator();
+        loadMockEvents();
     }
     
     private void setupEventTable() {
@@ -94,8 +78,6 @@ public class SimplifiedOrganizerController implements Initializable {
     }
     
     private void loadMockEvents() {
-        // Load events from database (using mock data for demonstration)
-        
         Event event1 = new Event();
         event1.setId(1);
         event1.setName("Summer Music Festival");
