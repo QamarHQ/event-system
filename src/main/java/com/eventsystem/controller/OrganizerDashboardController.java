@@ -9,6 +9,7 @@ import com.eventsystem.service.AnalyticsService;
 import com.eventsystem.service.EventService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.PieChart;
@@ -154,5 +155,10 @@ public class OrganizerDashboardController {
         } catch (Exception ex) {
             LOGGER.error("Unable to load analytics", ex);
         }
+    }
+
+    @FXML
+    public void handleLogout(ActionEvent event) {
+        ViewNavigator.navigateToLogin();
     }
 }

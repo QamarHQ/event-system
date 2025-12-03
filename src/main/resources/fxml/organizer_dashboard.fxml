@@ -13,6 +13,8 @@
             <Button text="Edit" onAction="#onEditEvent" />
             <Button text="Delete" onAction="#onDeleteEvent" />
             <Button text="Refresh" onAction="#onRefresh" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Button text="Logout" onAction="#handleLogout" styleClass="secondary-button" />
         </ToolBar>
     </top>
     <left>
