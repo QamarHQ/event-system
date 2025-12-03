@@ -29,8 +29,8 @@ public class DefaultEventService implements EventService {
         if (event.getName() == null || event.getName().trim().isEmpty()) {
             throw new IllegalArgumentException("Event name is required");
         }
-        if (event.getStartDateTime() == null) {
-            throw new IllegalArgumentException("Event start date/time is required");
+        if (event.getEventDate() == null) {
+            throw new IllegalArgumentException("Event date is required");
         }
         if (event.getOrganizerId() <= 0) {
             throw new IllegalArgumentException("Organizer ID is required");

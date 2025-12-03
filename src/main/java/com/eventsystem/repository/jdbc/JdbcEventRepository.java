@@ -1,210 +1,358 @@
 package com.eventsystem.repository.jdbc;
 
+import com.eventsystem.config.DatabaseConfig;
 import com.eventsystem.model.Event;
-import com.eventsystem.repository.BaseRepository;
+import com.eventsystem.model.TicketType;
 import com.eventsystem.repository.EventRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Minimal JDBC-backed event repository aligned with the simplified Event model (works with SQLite).
+ * JDBC implementation of EventRepository - works with actual database schema
  */
-public class JdbcEventRepository extends BaseRepository implements EventRepository {
+public class JdbcEventRepository implements EventRepository {
+
+    private static final Logger logger = LoggerFactory.getLogger(JdbcEventRepository.class);
+
+    // SQL Queries for events table (actual schema)
+    private static final String SELECT_ALL_EVENTS = 
+        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active FROM events WHERE is_active = 1";
+    
+    private static final String SELECT_EVENT_BY_ID = 
+        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active FROM events WHERE id = ?";
+    
+    private static final String SELECT_EVENTS_BY_ORGANIZER = 
+        "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active FROM events WHERE organizer_id = ? AND is_active = 1";
+    
+    private static final String INSERT_EVENT = 
+        "INSERT INTO events (organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    
+    private static final String UPDATE_EVENT = 
+        "UPDATE events SET title = ?, description = ?, category = ?, event_date = ?, location_name = ?, latitude = ?, longitude = ? WHERE id = ?";
+    
+    private static final String DELETE_EVENT = 
+        "UPDATE events SET is_active = 0 WHERE id = ?";
+
+    // SQL Queries for ticket_types table
+    private static final String SELECT_TICKET_TYPES_BY_EVENT = 
+        "SELECT id, event_id, name, price, capacity FROM ticket_types WHERE event_id = ?";
+    
+    private static final String INSERT_TICKET_TYPE = 
+        "INSERT INTO ticket_types (event_id, name, price, capacity) VALUES (?, ?, ?, ?)";
+    
+    private static final String DELETE_TICKET_TYPES_BY_EVENT = 
+        "DELETE FROM ticket_types WHERE event_id = ?";
+
+    @Override
+    public List<Event> findAll() {
+        List<Event> events = new ArrayList<>();
+        
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(SELECT_ALL_EVENTS);
+             ResultSet resultSet = statement.executeQuery()) {
+            
+            while (resultSet.next()) {
+                Event event = mapResultSetToEvent(resultSet);
+                loadTicketTypes(event, connection);
+                events.add(event);
+            }
+            
+            logger.info("Found {} active events", events.size());
+            
+        } catch (SQLException e) {
+            logger.error("Error finding all events", e);
+        }
+        
+        return events;
+    }
+
+    @Override
+    public Optional<Event> findById(long id) {
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(SELECT_EVENT_BY_ID)) {
+            
+            statement.setLong(1, id);
+            
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    Event event = mapResultSetToEvent(resultSet);
+                    loadTicketTypes(event, connection);
+                    logger.info("Found event: {}", event.getName());
+                    return Optional.of(event);
+                }
+            }
+            
+        } catch (SQLException e) {
+            logger.error("Error finding event by ID: {}", id, e);
+        }
+        
+        return Optional.empty();
+    }
+
+    @Override
+    public List<Event> findByOrganizer(long organizerId) {
+        List<Event> events = new ArrayList<>();
+        
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(SELECT_EVENTS_BY_ORGANIZER)) {
+            
+            statement.setLong(1, organizerId);
+            
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    Event event = mapResultSetToEvent(resultSet);
+                    loadTicketTypes(event, connection);
+                    events.add(event);
+                }
+            }
+            
+            logger.info("Found {} events for organizer {}", events.size(), organizerId);
+            
+        } catch (SQLException e) {
+            logger.error("Error finding events by organizer: {}", organizerId, e);
+        }
+        
+        return events;
+    }
+
+    @Override
+    public List<Event> search(String query, LocalDate dateFilter) {
+        List<Event> events = new ArrayList<>();
+        
+        StringBuilder sql = new StringBuilder(
+            "SELECT id, organizer_id, title, description, category, event_date, location_name, latitude, longitude, is_active FROM events WHERE is_active = 1");
+        
+        if (query != null && !query.trim().isEmpty()) {
+            sql.append(" AND (title LIKE ? OR description LIKE ? OR category LIKE ?)");
+        }
+        
+        if (dateFilter != null) {
+            sql.append(" AND event_date = ?");
+        }
+        
+        sql.append(" ORDER BY event_date");
+        
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            
+            int paramIndex = 1;
+            
+            if (query != null && !query.trim().isEmpty()) {
+                String searchPattern = "%" + query.trim() + "%";
+                statement.setString(paramIndex++, searchPattern);
+                statement.setString(paramIndex++, searchPattern);
+                statement.setString(paramIndex++, searchPattern);
+            }
+            
+            if (dateFilter != null) {
+                statement.setString(paramIndex, dateFilter.toString());
+            }
+            
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    Event event = mapResultSetToEvent(resultSet);
+                    loadTicketTypes(event, connection);
+                    events.add(event);
+                }
+            }
+            
+            logger.info("Found {} events matching search criteria", events.size());
+            
+        } catch (SQLException e) {
+            logger.error("Error searching events", e);
+        }
+        
+        return events;
+    }
 
     @Override
     public void create(Event event) {
-    String sql = """
-        INSERT INTO events (organizer_id, name, type, description, location, start_time, end_time,
-                    capacity_general, capacity_vip, price_general, price_vip, image_url)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """;
-    try (Connection conn = getConnection();
-         PreparedStatement stmt = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
-
-            bindCommonFields(stmt, event);
-
-            int affected = stmt.executeUpdate();
-            if (affected > 0) {
-                try (ResultSet keys = stmt.getGeneratedKeys()) {
-                    if (keys.next()) {
-                        event.setId(keys.getLong(1));
+        try (Connection connection = DatabaseConfig.getConnection()) {
+            connection.setAutoCommit(false);
+            
+            try {
+                // Insert event
+                try (PreparedStatement statement = connection.prepareStatement(INSERT_EVENT, Statement.RETURN_GENERATED_KEYS)) {
+                    statement.setLong(1, event.getOrganizerId());
+                    statement.setString(2, event.getName()); // Maps to 'title'
+                    statement.setString(3, event.getDescription());
+                    statement.setString(4, event.getCategory());
+                    statement.setString(5, event.getEventDate().toString());
+                    statement.setString(6, event.getLocation()); // Maps to 'location_name'
+                    statement.setObject(7, event.getLatitude());
+                    statement.setObject(8, event.getLongitude());
+                    statement.setBoolean(9, event.isActive());
+                    
+                    int affectedRows = statement.executeUpdate();
+                    if (affectedRows == 0) {
+                        throw new SQLException("Creating event failed, no rows affected");
+                    }
+                    
+                    try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
+                        if (generatedKeys.next()) {
+                            event.setId(generatedKeys.getLong(1));
+                        } else {
+                            throw new SQLException("Creating event failed, no ID obtained");
+                        }
                     }
                 }
+                
+                // Insert ticket types
+                saveTicketTypes(event, connection);
+                
+                connection.commit();
+                logger.info("Created event: {} with {} ticket types", event.getName(), event.getTicketTypes().size());
+                
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
             }
+            
         } catch (SQLException e) {
+            logger.error("Error creating event: {}", event.getName(), e);
             throw new RuntimeException("Failed to create event", e);
         }
     }
 
     @Override
     public void update(Event event) {
-        String sql = """
-                UPDATE events
-                SET organizer_id = ?, name = ?, type = ?, description = ?, location = ?, start_time = ?, end_time = ?,
-                    capacity_general = ?, capacity_vip = ?, price_general = ?, price_vip = ?, image_url = ?
-                WHERE id = ?
-                """;
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            bindCommonFields(stmt, event);
-            stmt.setLong(13, event.getId());
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to update event " + event.getId(), e);
-        }
-    }
-
-    @Override
-    public void delete(long eventId) {
-        String sql = "DELETE FROM events WHERE id = ?";
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, eventId);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to delete event " + eventId, e);
-        }
-    }
-
-    @Override
-    public Optional<Event> findById(long eventId) {
-        String sql = """
-                SELECT id, organizer_id, name, type, description, location, start_time, end_time,
-                       capacity_general, capacity_vip, price_general, price_vip, image_url
-                FROM events WHERE id = ?
-                """;
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setLong(1, eventId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
+        try (Connection connection = DatabaseConfig.getConnection()) {
+            connection.setAutoCommit(false);
+            
+            try {
+                // Update event
+                try (PreparedStatement statement = connection.prepareStatement(UPDATE_EVENT)) {
+                    statement.setString(1, event.getName()); // Maps to 'title'
+                    statement.setString(2, event.getDescription());
+                    statement.setString(3, event.getCategory());
+                    statement.setString(4, event.getEventDate().toString());
+                    statement.setString(5, event.getLocation()); // Maps to 'location_name'
+                    statement.setObject(6, event.getLatitude());
+                    statement.setObject(7, event.getLongitude());
+                    statement.setLong(8, event.getId());
+                    
+                    statement.executeUpdate();
                 }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Failed to load event " + eventId, e);
-        }
-        return Optional.empty();
-    }
-
-    @Override
-    public List<Event> findAll() {
-        String sql = """
-                SELECT id, organizer_id, name, type, description, location, start_time, end_time,
-                       capacity_general, capacity_vip, price_general, price_vip, image_url
-                FROM events
-                ORDER BY start_time ASC
-                """;
-        return fetchEvents(sql, new Object[0]);
-    }
-
-    @Override
-    public List<Event> findByOrganizer(long organizerId) {
-        String sql = """
-                SELECT id, organizer_id, name, type, description, location, start_time, end_time,
-                       capacity_general, capacity_vip, price_general, price_vip, image_url
-                FROM events
-                WHERE organizer_id = ?
-                ORDER BY start_time ASC
-                """;
-        return fetchEvents(sql, new Object[]{organizerId});
-    }
-
-    @Override
-    public List<Event> search(String query, LocalDate dateFilter) {
-        StringBuilder sql = new StringBuilder("""
-                SELECT id, organizer_id, name, type, description, location, start_time, end_time,
-                       capacity_general, capacity_vip, price_general, price_vip, image_url
-                FROM events WHERE 1=1
-                """);
-        List<Object> params = new ArrayList<>();
-
-            if (query != null && !query.isBlank()) {
-            // SQLite doesn't support ILIKE; use lower(...) LIKE for case-insensitive search
-            sql.append(" AND (lower(name) LIKE ? OR lower(description) LIKE ? OR lower(location) LIKE ?)");
-            String pattern = "%" + query.toLowerCase() + "%";
-            params.add(pattern);
-            params.add(pattern);
-            params.add(pattern);
-        }
-
-        if (dateFilter != null) {
-            sql.append(" AND DATE(start_time) = ?");
-            params.add(dateFilter);
-        }
-
-        sql.append(" ORDER BY start_time ASC");
-        return fetchEvents(sql.toString(), params.toArray());
-    }
-
-    private List<Event> fetchEvents(String sql, Object[] params) {
-        List<Event> events = new ArrayList<>();
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            for (int i = 0; i < params.length; i++) {
-                stmt.setObject(i + 1, params[i]);
-            }
-
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    events.add(mapRow(rs));
+                
+                // Update ticket types (delete and re-insert)
+                try (PreparedStatement deleteStmt = connection.prepareStatement(DELETE_TICKET_TYPES_BY_EVENT)) {
+                    deleteStmt.setLong(1, event.getId());
+                    deleteStmt.executeUpdate();
                 }
+                
+                saveTicketTypes(event, connection);
+                
+                connection.commit();
+                logger.info("Updated event: {}", event.getName());
+                
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
             }
+            
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to load events", e);
+            logger.error("Error updating event: {}", event.getName(), e);
+            throw new RuntimeException("Failed to update event", e);
         }
-        return events;
     }
 
-    private void bindCommonFields(PreparedStatement stmt, Event event) throws SQLException {
-        stmt.setLong(1, event.getOrganizerId());
-        stmt.setString(2, event.getName());
-        stmt.setString(3, event.getType() != null ? event.getType().name() : null);
-        stmt.setString(4, event.getDescription());
-        stmt.setString(5, event.getLocation());
-        stmt.setTimestamp(6, event.getStartDateTime() != null ? Timestamp.valueOf(event.getStartDateTime()) : null);
-        stmt.setTimestamp(7, event.getEndDateTime() != null ? Timestamp.valueOf(event.getEndDateTime()) : null);
-        stmt.setInt(8, event.getCapacityGeneral());
-        stmt.setInt(9, event.getCapacityVip());
-        stmt.setDouble(10, event.getPriceGeneral());
-        stmt.setDouble(11, event.getPriceVip());
-        stmt.setString(12, event.getImageUrl());
+    @Override
+    public void delete(long id) {
+        try (Connection connection = DatabaseConfig.getConnection();
+             PreparedStatement statement = connection.prepareStatement(DELETE_EVENT)) {
+            
+            statement.setLong(1, id);
+            int affectedRows = statement.executeUpdate();
+            
+            if (affectedRows > 0) {
+                logger.info("Soft deleted event with ID: {}", id);
+            } else {
+                logger.warn("No event found with ID: {}", id);
+            }
+            
+        } catch (SQLException e) {
+            logger.error("Error deleting event: {}", id, e);
+            throw new RuntimeException("Failed to delete event", e);
+        }
     }
 
-    private Event mapRow(ResultSet rs) throws SQLException {
+    /**
+     * Map database result set to Event object
+     */
+    private Event mapResultSetToEvent(ResultSet resultSet) throws SQLException {
         Event event = new Event();
-        event.setId(rs.getLong("id"));
-        event.setOrganizerId(rs.getLong("organizer_id"));
-        event.setName(rs.getString("name"));
-        String type = rs.getString("type");
-        if (type != null) {
-            event.setType(Event.EventType.valueOf(type));
-        }
-        event.setDescription(rs.getString("description"));
-        event.setLocation(rs.getString("location"));
-        Timestamp start = rs.getTimestamp("start_time");
-        if (start != null) {
-            event.setStartDateTime(start.toLocalDateTime());
-        }
-        Timestamp end = rs.getTimestamp("end_time");
-        if (end != null) {
-            event.setEndDateTime(end.toLocalDateTime());
-        }
-        event.setCapacityGeneral(rs.getInt("capacity_general"));
-        event.setCapacityVip(rs.getInt("capacity_vip"));
-        event.setPriceGeneral(rs.getDouble("price_general"));
-        event.setPriceVip(rs.getDouble("price_vip"));
-        event.setImageUrl(rs.getString("image_url"));
+        event.setId(resultSet.getLong("id"));
+        event.setOrganizerId(resultSet.getLong("organizer_id"));
+        event.setName(resultSet.getString("title")); // Database column is 'title'
+        event.setDescription(resultSet.getString("description"));
+        event.setCategory(resultSet.getString("category"));
+        event.setEventDate(LocalDate.parse(resultSet.getString("event_date")));
+        event.setLocation(resultSet.getString("location_name")); // Database column is 'location_name'
+        event.setActive(resultSet.getBoolean("is_active"));
+        
+        // Optional geographic coordinates
+        Double latitude = resultSet.getObject("latitude", Double.class);
+        Double longitude = resultSet.getObject("longitude", Double.class);
+        event.setLatitude(latitude);
+        event.setLongitude(longitude);
+        
         return event;
+    }
+
+    /**
+     * Load ticket types for an event
+     */
+    private void loadTicketTypes(Event event, Connection connection) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SELECT_TICKET_TYPES_BY_EVENT)) {
+            statement.setLong(1, event.getId());
+            
+            try (ResultSet resultSet = statement.executeQuery()) {
+                List<TicketType> ticketTypes = new ArrayList<>();
+                
+                while (resultSet.next()) {
+                    TicketType ticketType = new TicketType();
+                    ticketType.setId(resultSet.getLong("id"));
+                    ticketType.setEventId(resultSet.getLong("event_id"));
+                    ticketType.setName(resultSet.getString("name"));
+                    ticketType.setPrice(resultSet.getBigDecimal("price"));
+                    ticketType.setCapacity(resultSet.getInt("capacity"));
+                    ticketType.setAvailableQuantity(resultSet.getInt("capacity")); // TODO: Calculate from purchases
+                    
+                    ticketTypes.add(ticketType);
+                }
+                
+                event.setTicketTypes(ticketTypes);
+            }
+        }
+    }
+
+    /**
+     * Save ticket types for an event
+     */
+    private void saveTicketTypes(Event event, Connection connection) throws SQLException {
+        if (event.getTicketTypes() == null || event.getTicketTypes().isEmpty()) {
+            return;
+        }
+        
+        try (PreparedStatement statement = connection.prepareStatement(INSERT_TICKET_TYPE)) {
+            for (TicketType ticketType : event.getTicketTypes()) {
+                statement.setLong(1, event.getId());
+                statement.setString(2, ticketType.getName());
+                statement.setBigDecimal(3, ticketType.getPrice());
+                statement.setInt(4, ticketType.getCapacity());
+                statement.addBatch();
+            }
+            statement.executeBatch();
+        }
     }
 }

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.eventsystem.controller.OrganizerEnhancedController">
+   <top>
+      <!-- Header -->
+      <HBox alignment="CENTER_LEFT" prefHeight="60.0" styleClass="header" spacing="20.0">
+         <Label text="Organizer Dashboard" styleClass="header-title">
+            <font>
+               <Font name="System Bold" size="24.0" />
+            </font>
+         </Label>
+         <Region HBox.hgrow="ALWAYS" />
+         <Button onAction="#handleLogout" text="Logout" styleClass="danger-button" />
+      </HBox>
+   </top>
+   <center>
+      <!-- Main Content with Tabs -->
+      <TabPane fx:id="dashboardTabPane" tabClosingPolicy="UNAVAILABLE">
+         
+         <!-- Events Tab -->
+         <Tab fx:id="eventsTab" text="My Events">
+            <VBox spacing="10.0" style="-fx-padding: 20;">
+               
+               <!-- Search Section -->
+               <HBox alignment="CENTER_LEFT" spacing="10.0">
+                  <Label text="Search Events:" />
+                  <TextField fx:id="eventSearchField" promptText="Enter event name..." prefWidth="200.0" />
+                  <Button onAction="#handleSearchEvents" text="Search" />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Button fx:id="newEventButton" onAction="#handleNewEvent" text="+ New Event" styleClass="primary-button" />
+               </HBox>
+               
+               <!-- Events Table -->
+               <TableView fx:id="eventsTable" prefHeight="400.0">
+                  <columns>
+                     <TableColumn fx:id="eventNameColumn" prefWidth="200.0" text="Event Name" />
+                     <TableColumn fx:id="eventCategoryColumn" prefWidth="120.0" text="Category" />
+                     <TableColumn fx:id="eventDateColumn" prefWidth="120.0" text="Date" />
+                     <TableColumn fx:id="eventLocationColumn" prefWidth="150.0" text="Location" />
+                  </columns>
+               </TableView>
+               
+            </VBox>
+         </Tab>
+         
+         <!-- Analytics Tab -->
+         <Tab fx:id="analyticsTab" text="Analytics">
+            <ScrollPane fitToWidth="true">
+               <VBox spacing="20.0" style="-fx-padding: 20;">
+                  
+                  <!-- Summary Cards -->
+                  <HBox spacing="20.0">
+                     <VBox alignment="CENTER" prefWidth="150.0" styleClass="summary-card">
+                        <Label text="Total Events" styleClass="summary-label" />
+                        <Label fx:id="totalEventsLabel" text="0" styleClass="summary-value">
+                           <font>
+                              <Font name="System Bold" size="24.0" />
+                           </font>
+                        </Label>
+                     </VBox>
+                     <VBox alignment="CENTER" prefWidth="150.0" styleClass="summary-card">
+                        <Label text="Tickets Sold" styleClass="summary-label" />
+                        <Label fx:id="totalTicketsSoldLabel" text="0" styleClass="summary-value">
+                           <font>
+                              <Font name="System Bold" size="24.0" />
+                           </font>
+                        </Label>
+                     </VBox>
+                     <VBox alignment="CENTER" prefWidth="150.0" styleClass="summary-card">
+                        <Label text="Total Revenue" styleClass="summary-label" />
+                        <Label fx:id="totalRevenueLabel" text="$0.00" styleClass="summary-value">
+                           <font>
+                              <Font name="System Bold" size="24.0" />
+                           </font>
+                        </Label>
+                     </VBox>
+                  </HBox>
+                  
+                  <!-- Charts Section -->
+                  <HBox spacing="20.0" prefHeight="300.0">
+                     <!-- Pie Chart -->
+                     <VBox prefWidth="400.0">
+                        <Label text="Ticket Sales Overview" styleClass="chart-title" />
+                        <PieChart fx:id="salesPieChart" prefHeight="280.0" />
+                     </VBox>
+                     
+                     <!-- Bar Chart -->
+                     <VBox prefWidth="400.0">
+                        <Label text="Sales by Ticket Type" styleClass="chart-title" />
+                        <BarChart fx:id="ticketTypesBarChart" prefHeight="280.0">
+                           <xAxis>
+                              <CategoryAxis label="Ticket Type" />
+                           </xAxis>
+                           <yAxis>
+                              <NumberAxis label="Tickets Sold" />
+                           </yAxis>
+                        </BarChart>
+                     </VBox>
+                  </HBox>
+                  
+               </VBox>
+            </ScrollPane>
+         </Tab>
+         
+         <!-- Event Management Tab -->
+         <Tab fx:id="managementTab" text="Event Management">
+            <ScrollPane fitToWidth="true">
+               <VBox spacing="15.0" style="-fx-padding: 20;">
+                  
+                  <!-- Form Header -->
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
+                     <Label text="Event Details" styleClass="form-section-title">
+                        <font>
+                           <Font name="System Bold" size="16.0" />
+                        </font>
+                     </Label>
+                     <Region HBox.hgrow="ALWAYS" />
+                     <Button fx:id="saveEventButton" onAction="#handleSaveEvent" text="Save Event" styleClass="primary-button" />
+                     <Button fx:id="deleteEventButton" onAction="#handleDeleteEvent" text="Delete Event" styleClass="danger-button" />
+                  </HBox>
+                  
+                  <!-- Event Form -->
+                  <GridPane hgap="15.0" vgap="10.0" maxWidth="600.0">
+                     <columnConstraints>
+                        <ColumnConstraints minWidth="120.0" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                     </columnConstraints>
+                     
+                     <!-- Event Basic Info -->
+                     <Label text="Event Name:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                     <TextField fx:id="eventNameField" promptText="Enter event name" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                     
+                     <Label text="Category:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                     <ComboBox fx:id="eventCategoryCombo" promptText="Select category" GridPane.columnIndex="1" GridPane.rowIndex="1" prefWidth="200.0" />
+                     
+                     <Label text="Date:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                     <DatePicker fx:id="eventDatePicker" promptText="Select date" GridPane.columnIndex="1" GridPane.rowIndex="2" prefWidth="200.0" />
+                     
+                     <Label text="Location:" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                     <TextField fx:id="eventLocationField" promptText="Enter event location" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                     
+                     <Label text="Description:" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                     <TextArea fx:id="eventDescriptionArea" promptText="Enter event description" prefRowCount="3" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  </GridPane>
+                  
+                  <Separator />
+                  
+                  <!-- Ticket Types Section -->
+                  <Label text="Ticket Types &amp; Pricing" styleClass="form-section-title">
+                     <font>
+                        <Font name="System Bold" size="16.0" />
+                     </font>
+                  </Label>
+                  
+                  <!-- General Admission Tickets -->
+                  <GridPane hgap="15.0" vgap="10.0" maxWidth="600.0">
+                     <columnConstraints>
+                        <ColumnConstraints minWidth="120.0" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints minWidth="100.0" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                     </columnConstraints>
+                     
+                     <Label text="General Ticket:" styleClass="form-subsection" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="4" />
+                     
+                     <Label text="Name:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                     <TextField fx:id="generalTicketNameField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                     <Label text="Price ($):" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                     <TextField fx:id="generalPriceField" promptText="0.00" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                     
+                     <Label text="Capacity:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                     <TextField fx:id="generalCapacityField" promptText="Number of tickets" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  </GridPane>
+                  
+                  <!-- VIP Tickets -->
+                  <GridPane hgap="15.0" vgap="10.0" maxWidth="600.0">
+                     <columnConstraints>
+                        <ColumnConstraints minWidth="120.0" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints minWidth="100.0" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                     </columnConstraints>
+                     
+                     <Label text="VIP Ticket:" styleClass="form-subsection" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="4" />
+                     
+                     <Label text="Name:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                     <TextField fx:id="vipTicketNameField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                     <Label text="Price ($):" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                     <TextField fx:id="vipPriceField" promptText="0.00" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                     
+                     <Label text="Capacity:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                     <TextField fx:id="vipCapacityField" promptText="Number of tickets" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  </GridPane>
+                  
+               </VBox>
+            </ScrollPane>
+         </Tab>
+         
+      </TabPane>
+   </center>
+</BorderPane>

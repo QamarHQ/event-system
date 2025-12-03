@@ -29,6 +29,10 @@ public final class SessionManager {
         currentUser = null;
     }
 
+    public static void clearCurrentUser() {
+        currentUser = null;
+    }
+
     public static boolean isOrganizer() {
         return currentUser != null && currentUser.getRole() == User.Role.ORGANIZER;
     }

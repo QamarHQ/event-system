@@ -44,6 +44,14 @@ public final class ViewNavigator {
         navigate("/fxml/organizer_dashboard.fxml", 820, 1280);
     }
 
+    public static void navigateToEnhancedOrganizerDashboard() {
+        navigate("/fxml/organizer_enhanced_dashboard.fxml", 900, 1400);
+    }
+
+    public static void navigateToOrganizerMainDashboard() {
+        navigate("/fxml/organizer_main_dashboard.fxml", 900, 1400);
+    }
+
     public static void navigateToEventForm() {
         navigate("/fxml/event_form_view.fxml", 600, 900);
     }

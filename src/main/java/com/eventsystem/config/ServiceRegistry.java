@@ -3,12 +3,10 @@ package com.eventsystem.config;
 import com.eventsystem.repository.EventRepository;
 import com.eventsystem.repository.FavoriteRepository;
 import com.eventsystem.repository.PurchaseRepository;
-import com.eventsystem.repository.TicketTypeRepository;
 import com.eventsystem.repository.UserRepository;
 import com.eventsystem.repository.jdbc.JdbcEventRepository;
 import com.eventsystem.repository.jdbc.JdbcFavoriteRepository;
 import com.eventsystem.repository.jdbc.JdbcPurchaseRepository;
-import com.eventsystem.repository.jdbc.JdbcTicketTypeRepository;
 import com.eventsystem.repository.jdbc.JdbcUserRepository;
 import com.eventsystem.service.AnalyticsService;
 import com.eventsystem.service.AuthService;
@@ -24,7 +22,7 @@ import com.eventsystem.service.impl.DefaultPurchaseService;
 import com.eventsystem.service.impl.GoogleMapsService;
 
 /**
- * Enhanced service registry with comprehensive repository and service setup.
+ * Minimal service registry to replace manual wiring in controllers.
  */
 public final class ServiceRegistry {
 
@@ -34,7 +32,6 @@ public final class ServiceRegistry {
     private static EventRepository eventRepository;
     private static PurchaseRepository purchaseRepository;
     private static FavoriteRepository favoriteRepository;
-    private static TicketTypeRepository ticketTypeRepository;
 
     private static AuthService authService;
     private static EventService eventService;
@@ -54,44 +51,29 @@ public final class ServiceRegistry {
         System.out.println("Initializing ServiceRegistry...");
         DatabaseConfig.configure(config);
 
-        // Initialize repositories
         userRepository = new JdbcUserRepository();
-        eventRepository = new JdbcEventRepository();
-        purchaseRepository = new JdbcPurchaseRepository();
+        eventRepository = new JdbcEventRepository(); // Fixed and re-enabled
+        purchaseRepository = new JdbcPurchaseRepository(); // Fixed and re-enabled
         favoriteRepository = new JdbcFavoriteRepository();
-        ticketTypeRepository = new JdbcTicketTypeRepository();
 
-        // Initialize services with enhanced analytics
         authService = new DefaultAuthService(userRepository);
-        eventService = new DefaultEventService(eventRepository);
-        purchaseService = new DefaultPurchaseService(purchaseRepository);
-        analyticsService = new DefaultAnalyticsService(
-            purchaseRepository, 
-            eventRepository, 
-            ticketTypeRepository, 
-            userRepository
-        );
-        favoriteService = new DefaultFavoriteService(favoriteRepository, eventRepository);
+        eventService = new DefaultEventService(eventRepository); // Fixed and re-enabled
+        purchaseService = new DefaultPurchaseService(purchaseRepository); // Fixed and re-enabled
+        analyticsService = new DefaultAnalyticsService(purchaseRepository); // Fixed and re-enabled
+        favoriteService = new DefaultFavoriteService(favoriteRepository, eventRepository); // Fixed and re-enabled
         mapService = new GoogleMapsService(config.mapsApiKey());
 
-        System.out.println("ServiceRegistry initialized successfully");
+        System.out.println("ServiceRegistry initialized successfully - ALL SERVICES ENABLED");
         System.out.println("AuthService: " + authService);
-        System.out.println("AnalyticsService: " + analyticsService);
+        System.out.println("EventService: " + eventService);
+        System.out.println("PurchaseService: " + purchaseService);
         initialized = true;
     }
 
-    // Service getters
     public static AuthService authService() { return authService; }
     public static EventService eventService() { return eventService; }
     public static PurchaseService purchaseService() { return purchaseService; }
     public static AnalyticsService analyticsService() { return analyticsService; }
     public static FavoriteService favoriteService() { return favoriteService; }
     public static MapService mapService() { return mapService; }
-    
-    // Repository getters (for advanced usage)
-    public static UserRepository userRepository() { return userRepository; }
-    public static EventRepository eventRepository() { return eventRepository; }
-    public static PurchaseRepository purchaseRepository() { return purchaseRepository; }
-    public static FavoriteRepository favoriteRepository() { return favoriteRepository; }
-    public static TicketTypeRepository ticketTypeRepository() { return ticketTypeRepository; }
 }

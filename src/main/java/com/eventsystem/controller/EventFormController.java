@@ -21,6 +21,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import com.eventsystem.model.Event;
 import com.eventsystem.config.SessionManager;
@@ -33,7 +35,7 @@ public class EventFormController {
 
     // Form controls
     @FXML private TextField eventNameField;
-    @FXML private ComboBox<String> eventTypeCombo;
+    @FXML private ComboBox<String> eventTypeComboBox;
     @FXML private DatePicker eventDatePicker;
     @FXML private TextField eventLocationField;
     @FXML private TextArea eventDescriptionArea;
@@ -43,9 +45,9 @@ public class EventFormController {
     
     // Ticket types management
     @FXML private TableView<MockTicketType> ticketTypesTableView;
-    @FXML private TableColumn<MockTicketType, String> ticketNameColumn;
-    @FXML private TableColumn<MockTicketType, String> ticketPriceColumn;
-    @FXML private TableColumn<MockTicketType, Integer> ticketCapacityColumn;
+    @FXML private TableColumn<MockTicketType, String> ticketTypeNameColumn;
+    @FXML private TableColumn<MockTicketType, String> ticketTypePriceColumn;
+    @FXML private TableColumn<MockTicketType, Integer> ticketTypeCapacityColumn;
     @FXML private Button addTicketTypeButton;
     @FXML private Button editTicketTypeButton;
     @FXML private Button deleteTicketTypeButton;
@@ -78,15 +80,15 @@ public class EventFormController {
     }
     
     private void setupEventTypeCombo() {
-        eventTypeCombo.setItems(FXCollections.observableArrayList(
+        eventTypeComboBox.setItems(FXCollections.observableArrayList(
             "Concerts", "Sports", "Conferences", "Theater", "Festivals", "Workshops", "Other"
         ));
     }
     
     private void setupTicketTypesTable() {
-        ticketNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
-        ticketPriceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
-        ticketCapacityColumn.setCellValueFactory(new PropertyValueFactory<>("capacity"));
+        ticketTypeNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
+        ticketTypePriceColumn.setCellValueFactory(new PropertyValueFactory<>("price"));
+        ticketTypeCapacityColumn.setCellValueFactory(new PropertyValueFactory<>("capacity"));
         
         ticketTypesTableView.setItems(ticketTypesObservableList);
         
@@ -101,7 +103,7 @@ public class EventFormController {
     private void setupValidation() {
         // Real-time validation
         eventNameField.textProperty().addListener((obs, oldVal, newVal) -> validateForm());
-        eventTypeCombo.valueProperty().addListener((obs, oldVal, newVal) -> validateForm());
+        eventTypeComboBox.valueProperty().addListener((obs, oldVal, newVal) -> validateForm());
         eventDatePicker.valueProperty().addListener((obs, oldVal, newVal) -> validateForm());
         eventLocationField.textProperty().addListener((obs, oldVal, newVal) -> validateForm());
         
@@ -120,7 +122,7 @@ public class EventFormController {
     
     private void validateForm() {
         boolean isValid = !eventNameField.getText().trim().isEmpty() &&
-                         eventTypeCombo.getValue() != null &&
+                         eventTypeComboBox.getValue() != null &&
                          eventDatePicker.getValue() != null &&
                          !eventLocationField.getText().trim().isEmpty() &&
                          eventDatePicker.getValue().isAfter(LocalDate.now().minusDays(1));
@@ -133,10 +135,13 @@ public class EventFormController {
         updateUIForMode();
     }
     
-    public void setEvent(MockEvent event) {
-        this.editingEvent = event;
+    public void setEvent(Event event) {
+        // Convert Event to MockEvent for backward compatibility
         if (event != null) {
+            this.editingEvent = new MockEvent(event.getName(), event.getCategory(), event.getEventDate());
             populateForm(event);
+        } else {
+            this.editingEvent = null;
         }
     }
     
@@ -149,23 +154,41 @@ public class EventFormController {
         // This would typically be done by the calling controller
     }
     
-    private void populateForm(MockEvent event) {
-        // ✅ Event model properties available - bind to form fields
+    private void populateForm(Event event) {
+        // Populate form with real Event model properties
         eventNameField.setText(event.getName());
-        eventTypeCombo.setValue(event.getType());
-        eventDatePicker.setValue(event.getDate());
-        eventLocationField.setText("Sample Location"); // ✅ Replace MockEvent with real Event.getLocation()
-        eventDescriptionArea.setText("Sample description"); // ✅ Replace MockEvent with real Event.getDescription()
+        eventTypeComboBox.setValue(event.getCategory());
+        eventDatePicker.setValue(event.getEventDate());
+        eventLocationField.setText(event.getLocation());
+        eventDescriptionArea.setText(event.getDescription());
         
-        // Load image if available (would come from real Event.getImageUrl())
+        // Load image if available (TODO: add image support to Event model)
         // selectedImagePath = event.getImageUrl();
         // if (selectedImagePath != null) {
         //     imageUrlField.setText(selectedImagePath);
         //     loadImagePreview(selectedImagePath);
         // }
         
-        // ✅ Ticket types in ticket_types table - query via repository
-        loadSampleTicketTypes();
+        // Load ticket types from Event model
+        loadTicketTypesFromEvent(event);
+    }
+    
+    private void loadTicketTypesFromEvent(Event event) {
+        ticketTypesObservableList.clear();
+        for (com.eventsystem.model.TicketType ticketType : event.getTicketTypes()) {
+            String price = String.format("$%.2f", ticketType.getPrice().doubleValue());
+            MockTicketType mockTicket = new MockTicketType(
+                ticketType.getName(),
+                price,
+                ticketType.getCapacity()
+            );
+            ticketTypesObservableList.add(mockTicket);
+        }
+        
+        // If no ticket types exist, add some defaults
+        if (ticketTypesObservableList.isEmpty()) {
+            loadSampleTicketTypes();
+        }
     }
     
     /**
@@ -217,6 +240,11 @@ public class EventFormController {
             int index = ticketTypesObservableList.indexOf(selected);
             ticketTypesObservableList.set(index, ticketType);
         });
+    }
+
+    @FXML
+    public void handleRemoveTicketType(ActionEvent event) {
+        handleDeleteTicketType(event);
     }
 
     @FXML
@@ -321,46 +349,37 @@ public class EventFormController {
             eventData.setOrganizerId(SessionManager.getCurrentUser().getId());
         }
         eventData.setName(eventNameField.getText().trim());
-        // Map combo selection to Event.EventType if possible
-        String selectedType = eventTypeCombo.getValue();
+        // Map combo selection to Event category
+        String selectedType = eventTypeComboBox.getValue();
         if (selectedType != null) {
-            switch (selectedType.toLowerCase()) {
-                case "concerts": eventData.setType(Event.EventType.CONCERT); break;
-                case "sports": eventData.setType(Event.EventType.SPORTS); break;
-                case "conferences": eventData.setType(Event.EventType.CONFERENCE); break;
-                default: eventData.setType(Event.EventType.OTHER); break;
-            }
+            eventData.setCategory(selectedType.toUpperCase());
         }
-        // Use start-of-day for date-only UI
+        // Set event date
         if (eventDatePicker.getValue() != null) {
-            eventData.setStartDateTime(eventDatePicker.getValue().atStartOfDay());
+            eventData.setEventDate(eventDatePicker.getValue());
         }
         eventData.setLocation(eventLocationField.getText().trim());
         eventData.setDescription(eventDescriptionArea.getText());
-        eventData.setImageUrl(selectedImagePath);  // Store uploaded image path
+        // TODO: Add image support to Event model
+        // eventData.setImageUrl(selectedImagePath);
 
-        // Map ticket types to Event model (using General/VIP from first two ticket types if present)
-        if (!ticketTypesObservableList.isEmpty()) {
-            MockTicketType firstTicket = ticketTypesObservableList.get(0);
-            eventData.setCapacityGeneral(firstTicket.getCapacity());
+        // Map ticket types to Event model using TicketType entities
+        List<com.eventsystem.model.TicketType> ticketTypes = new ArrayList<>();
+        for (MockTicketType mockTicket : ticketTypesObservableList) {
             try {
-                String priceStr = firstTicket.getPrice().replace("$", "").trim();
-                eventData.setPriceGeneral(Double.parseDouble(priceStr));
+                com.eventsystem.model.TicketType ticketType = new com.eventsystem.model.TicketType();
+                ticketType.setName(mockTicket.getName());
+                ticketType.setCapacity(mockTicket.getCapacity());
+                
+                String priceStr = mockTicket.getPrice().replace("$", "").trim();
+                ticketType.setPrice(new java.math.BigDecimal(priceStr));
+                
+                ticketTypes.add(ticketType);
             } catch (NumberFormatException e) {
-                // Use default if parsing fails
-            }
-            
-            if (ticketTypesObservableList.size() > 1) {
-                MockTicketType secondTicket = ticketTypesObservableList.get(1);
-                eventData.setCapacityVip(secondTicket.getCapacity());
-                try {
-                    String priceStr = secondTicket.getPrice().replace("$", "").trim();
-                    eventData.setPriceVip(Double.parseDouble(priceStr));
-                } catch (NumberFormatException e) {
-                    // Use default if parsing fails
-                }
+                System.err.println("Invalid price format for ticket: " + mockTicket.getName());
             }
         }
+        eventData.setTicketTypes(ticketTypes);
 
         try {
             if (eventService == null) {
@@ -396,7 +415,8 @@ public class EventFormController {
 
     @FXML
     public void handleCancel(ActionEvent event) {
-        Stage stage = (Stage) cancelButton.getScene().getWindow();
+        // Get the stage from the event source since cancelButton might be null
+        Stage stage = (Stage) ((javafx.scene.Node) event.getSource()).getScene().getWindow();
         stage.close();
     }
 
@@ -446,7 +466,7 @@ public class EventFormController {
             return false;
         }
         
-        if (eventTypeCombo.getValue() == null) {
+        if (eventTypeComboBox.getValue() == null) {
             showAlert("Validation Error", "Event type is required.");
             return false;
         }

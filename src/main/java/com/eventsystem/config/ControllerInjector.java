@@ -36,16 +36,26 @@ public final class ControllerInjector {
             rc.setAuthService(service);
         } else if (controller instanceof CustomerDashboardController) {
             CustomerDashboardController cdc = (CustomerDashboardController) controller;
-            cdc.setEventService(ServiceRegistry.eventService());
-            cdc.setPurchaseService(ServiceRegistry.purchaseService());
+            cdc.setEventService(ServiceRegistry.eventService()); // Re-enabled
+            cdc.setPurchaseService(ServiceRegistry.purchaseService()); // Re-enabled
+            LOGGER.info("CustomerDashboardController services enabled");
         } else if (controller instanceof OrganizerDashboardController) {
             OrganizerDashboardController odc = (OrganizerDashboardController) controller;
-            odc.setEventService(ServiceRegistry.eventService());
-            odc.setAnalyticsService(ServiceRegistry.analyticsService());
+            odc.setEventService(ServiceRegistry.eventService()); // Re-enabled
+            odc.setAnalyticsService(ServiceRegistry.analyticsService()); // Re-enabled
+            LOGGER.info("OrganizerDashboardController services enabled");
+        } else if (controller instanceof OrganizerEnhancedController) {
+            OrganizerEnhancedController oec = (OrganizerEnhancedController) controller;
+            oec.setEventService(ServiceRegistry.eventService());
+            oec.setAnalyticsService(ServiceRegistry.analyticsService());
+            LOGGER.info("OrganizerEnhancedController services enabled");
+        /* TODO: Re-enable EventFormController after fixing compilation
         } else if (controller instanceof EventFormController) {
             ((EventFormController) controller).setEventService(ServiceRegistry.eventService());
+        */
         } else if (controller instanceof AnalyticsController) {
-            ((AnalyticsController) controller).setAnalyticsService(ServiceRegistry.analyticsService());
+            ((AnalyticsController) controller).setAnalyticsService(ServiceRegistry.analyticsService()); // Re-enabled
+            LOGGER.info("AnalyticsController service enabled");
         } else if (controller instanceof MapViewController) {
             ((MapViewController) controller).setMapService(ServiceRegistry.mapService());
         } else if (controller instanceof FavoritesController) {

@@ -49,4 +49,8 @@ public class SalesByTicketType {
     public int ticketsSold() {
         return quantitySold;
     }
+
+    public void setTicketsSold(int ticketsSold) {
+        this.quantitySold = ticketsSold;
+    }
 }

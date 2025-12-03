@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21.0.2" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.eventsystem.controller.EnhancedOrganizerController" styleClass="root">
+    
+    <top>
+        <ToolBar styleClass="toolbar">
+            <Label text="Organizer Dashboard" styleClass="toolbar-title" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="organizerNameLabel" styleClass="toolbar-title" />
+            <Button text="Logout" onAction="#handleLogout" styleClass="secondary-button" />
+        </ToolBar>
+    </top>
+    
+    <center>
+        <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE">
+            
+            <!-- Tab 1: Events Management -->
+            <Tab text="My Events">
+                <HBox spacing="15">
+                    <padding>
+                        <Insets topRightBottomLeft="20" />
+                    </padding>
+                    
+                    <!-- Left side: Events list -->
+                    <VBox spacing="10" minWidth="350">
+                        <Label text="Your Events" styleClass="section-title" />
+                        
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <TextField fx:id="eventSearchField" promptText="Search events..." 
+                                      styleClass="form-field" HBox.hgrow="ALWAYS" />
+                            <Button text="🔍" onAction="#handleSearchEvents" styleClass="secondary-button" />
+                        </HBox>
+                        
+                        <TableView fx:id="eventsTableView" prefHeight="400" 
+                                  onMouseClicked="#handleEventSelection" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="eventNameColumn" text="Event Name" prefWidth="150" />
+                                <TableColumn fx:id="eventDateColumn" text="Date" prefWidth="100" />
+                                <TableColumn fx:id="eventStatusColumn" text="Status" prefWidth="80" />
+                                <TableColumn fx:id="ticketsSoldColumn" text="Sold" prefWidth="60" />
+                            </columns>
+                        </TableView>
+                        
+                        <HBox spacing="10">
+                            <Button fx:id="createEventButton" text="Create Event" onAction="#handleCreateEvent" 
+                                   styleClass="primary-button" />
+                            <Button fx:id="editEventButton" text="Edit Event" onAction="#handleEditEvent" 
+                                   styleClass="secondary-button" />
+                            <Button fx:id="deleteEventButton" text="Delete Event" onAction="#handleDeleteEvent" 
+                                   styleClass="danger-button" />
+                        </HBox>
+                    </VBox>
+                    
+                    <!-- Right side: Event details and analytics -->
+                    <VBox spacing="15" HBox.hgrow="ALWAYS">
+                        
+                        <!-- Event Details Panel -->
+                        <VBox fx:id="eventDetailsPanel" spacing="10" styleClass="content-container">
+                            <Label text="Event Details" styleClass="section-title" />
+                            
+                            <GridPane hgap="15" vgap="10">
+                                <Label text="Event:" GridPane.rowIndex="0" GridPane.columnIndex="0" styleClass="info-label" />
+                                <Label fx:id="selectedEventNameLabel" text="Select an event" 
+                                      GridPane.rowIndex="0" GridPane.columnIndex="1" styleClass="info-value" />
+                                
+                                <Label text="Date:" GridPane.rowIndex="1" GridPane.columnIndex="0" styleClass="info-label" />
+                                <Label fx:id="selectedEventDateLabel" text="-" 
+                                      GridPane.rowIndex="1" GridPane.columnIndex="1" styleClass="info-value" />
+                                
+                                <Label text="Location:" GridPane.rowIndex="2" GridPane.columnIndex="0" styleClass="info-label" />
+                                <Label fx:id="selectedEventLocationLabel" text="-" 
+                                      GridPane.rowIndex="2" GridPane.columnIndex="1" styleClass="info-value" />
+                                
+                                <Label text="Total Capacity:" GridPane.rowIndex="3" GridPane.columnIndex="0" styleClass="info-label" />
+                                <Label fx:id="selectedEventCapacityLabel" text="-" 
+                                      GridPane.rowIndex="3" GridPane.columnIndex="1" styleClass="info-value" />
+                            </GridPane>
+                            
+                            <!-- Event image -->
+                            <ImageView fx:id="selectedEventImageView" fitWidth="200" fitHeight="120" 
+                                      preserveRatio="true" />
+                        </VBox>
+                    </VBox>
+                </HBox>
+            </Tab>
+            
+            <!-- Tab 2: Analytics Dashboard -->
+            <Tab text="Analytics Dashboard">
+                <VBox spacing="20">
+                    <padding>
+                        <Insets topRightBottomLeft="20" />
+                    </padding>
+                    
+                    <!-- Event selector and summary stats -->
+                    <HBox spacing="20" alignment="CENTER_LEFT">
+                        <VBox spacing="5">
+                            <Label text="Select Event for Analytics:" styleClass="info-label" />
+                            <ComboBox fx:id="analyticsEventComboBox" promptText="Choose event..." 
+                                     prefWidth="250" styleClass="form-field" 
+                                     onAction="#handleAnalyticsEventChange" />
+                        </VBox>
+                        
+                        <Region HBox.hgrow="ALWAYS" />
+                        
+                        <!-- Summary stats cards -->
+                        <HBox spacing="20">
+                            <VBox spacing="5" alignment="CENTER" styleClass="card" minWidth="120">
+                                <Label text="Tickets Sold" styleClass="info-label" />
+                                <Label fx:id="ticketsSoldLabel" text="0" styleClass="price-label" />
+                                <Label fx:id="soldPercentageLabel" text="0%" styleClass="info-value" />
+                            </VBox>
+                            
+                            <VBox spacing="5" alignment="CENTER" styleClass="card" minWidth="120">
+                                <Label text="Remaining" styleClass="info-label" />
+                                <Label fx:id="ticketsRemainingLabel" text="0" styleClass="info-value" />
+                                <Label fx:id="remainingPercentageLabel" text="0%" styleClass="info-value" />
+                            </VBox>
+                            
+                            <VBox spacing="5" alignment="CENTER" styleClass="card" minWidth="120">
+                                <Label text="Total Revenue" styleClass="info-label" />
+                                <Label fx:id="totalRevenueLabel" text="$0.00" styleClass="price-label" />
+                            </VBox>
+                        </HBox>
+                    </HBox>
+                    
+                    <!-- Charts section -->
+                    <HBox spacing="20" prefHeight="300">
+                        <!-- Pie chart for sold vs remaining -->
+                        <VBox spacing="10" alignment="CENTER">
+                            <Label text="Ticket Inventory" styleClass="chart-title" />
+                            <PieChart fx:id="ticketInventoryPieChart" prefWidth="300" prefHeight="250" />
+                        </VBox>
+                        
+                        <!-- Bar chart for sales by ticket type -->
+                        <VBox spacing="10" alignment="CENTER" HBox.hgrow="ALWAYS">
+                            <Label text="Sales by Ticket Type" styleClass="chart-title" />
+                            <BarChart fx:id="salesByTicketTypeChart" prefHeight="250">
+                                <xAxis>
+                                    <CategoryAxis label="Ticket Type" />
+                                </xAxis>
+                                <yAxis>
+                                    <NumberAxis label="Tickets Sold" />
+                                </yAxis>
+                            </BarChart>
+                        </VBox>
+                    </HBox>
+                    
+                    <!-- Transactions table -->
+                    <VBox spacing="10">
+                        <Label text="Recent Transactions" styleClass="section-title" />
+                        <TableView fx:id="transactionsTableView" prefHeight="250">
+                            <columns>
+                                <TableColumn fx:id="transactionIdColumn" text="Order ID" prefWidth="80" />
+                                <TableColumn fx:id="customerNameColumn" text="Customer" prefWidth="150" />
+                                <TableColumn fx:id="ticketTypeColumn" text="Ticket Type" prefWidth="120" />
+                                <TableColumn fx:id="quantityColumn" text="Qty" prefWidth="60" />
+                                <TableColumn fx:id="amountColumn" text="Amount" prefWidth="100" />
+                                <TableColumn fx:id="transactionDateColumn" text="Date" prefWidth="120" />
+                                <TableColumn fx:id="transactionTimeColumn" text="Time" prefWidth="80" />
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </Tab>
+            
+            <!-- Tab 3: Event Creation/Editing -->
+            <Tab text="Event Management">
+                <ScrollPane fitToWidth="true" styleClass="scroll-pane">
+                    <VBox spacing="20" styleClass="content-container">
+                        <padding>
+                            <Insets topRightBottomLeft="30" />
+                        </padding>
+                        
+                        <Label fx:id="eventFormTitleLabel" text="Create New Event" styleClass="title" />
+                        
+                        <!-- Event basic information -->
+                        <VBox spacing="15">
+                            <Label text="Event Information" styleClass="section-title" />
+                            
+                            <GridPane hgap="15" vgap="10">
+                                <Label text="Event Name:" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+                                <TextField fx:id="eventNameField" promptText="Enter event name" 
+                                          GridPane.rowIndex="0" GridPane.columnIndex="1" 
+                                          prefWidth="300" styleClass="form-field" />
+                                
+                                <Label text="Category:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                                <ComboBox fx:id="eventCategoryComboBox" 
+                                         GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                         prefWidth="300" styleClass="form-field" />
+                                
+                                <Label text="Event Date:" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                                <DatePicker fx:id="eventDatePicker" 
+                                           GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                           prefWidth="300" styleClass="form-field" />
+                                
+                                <Label text="Event Time:" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+                                <TextField fx:id="eventTimeField" promptText="HH:MM (24h format)" 
+                                          GridPane.rowIndex="3" GridPane.columnIndex="1"
+                                          prefWidth="300" styleClass="form-field" />
+                                
+                                <Label text="Location:" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+                                <TextField fx:id="eventLocationField" promptText="Enter venue/location" 
+                                          GridPane.rowIndex="4" GridPane.columnIndex="1"
+                                          prefWidth="300" styleClass="form-field" />
+                            </GridPane>
+                            
+                            <VBox spacing="5">
+                                <Label text="Description:" />
+                                <TextArea fx:id="eventDescriptionArea" promptText="Enter event description..." 
+                                         prefRowCount="4" styleClass="form-field" />
+                            </VBox>
+                        </VBox>
+                        
+                        <!-- Event image upload -->
+                        <VBox spacing="10">
+                            <Label text="Event Image" styleClass="section-title" />
+                            <HBox spacing="15" alignment="CENTER_LEFT">
+                                <Button fx:id="uploadImageButton" text="Upload Image" onAction="#handleUploadImage" 
+                                       styleClass="secondary-button" />
+                                <Label fx:id="imageFileLabel" text="No image selected" styleClass="info-value" />
+                                <ImageView fx:id="eventImagePreview" fitWidth="100" fitHeight="60" 
+                                          preserveRatio="true" />
+                            </HBox>
+                        </VBox>
+                        
+                        <!-- Ticket types and pricing -->
+                        <VBox spacing="15">
+                            <Label text="Ticket Information" styleClass="section-title" />
+                            
+                            <!-- General Admission Tickets -->
+                            <GridPane hgap="15" vgap="10" styleClass="info-grid">
+                                <Label text="General Admission" styleClass="info-label" 
+                                      GridPane.rowIndex="0" GridPane.columnIndex="0" GridPane.columnSpan="3" />
+                                
+                                <Label text="Price:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                                <TextField fx:id="generalPriceField" promptText="0.00" 
+                                          GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                          prefWidth="100" styleClass="form-field" />
+                                
+                                <Label text="Capacity:" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                                <TextField fx:id="generalCapacityField" promptText="100" 
+                                          GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                          prefWidth="100" styleClass="form-field" />
+                            </GridPane>
+                            
+                            <!-- VIP Tickets -->
+                            <GridPane hgap="15" vgap="10" styleClass="info-grid">
+                                <Label text="VIP Tickets" styleClass="info-label" 
+                                      GridPane.rowIndex="0" GridPane.columnIndex="0" GridPane.columnSpan="3" />
+                                
+                                <Label text="Price:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+                                <TextField fx:id="vipPriceField" promptText="0.00" 
+                                          GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                          prefWidth="100" styleClass="form-field" />
+                                
+                                <Label text="Capacity:" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+                                <TextField fx:id="vipCapacityField" promptText="50" 
+                                          GridPane.rowIndex="2" GridPane.columnIndex="1"
+                                          prefWidth="100" styleClass="form-field" />
+                            </GridPane>
+                        </VBox>
+                        
+                        <!-- Action buttons -->
+                        <HBox spacing="15">
+                            <Button fx:id="saveEventButton" text="Save Event" onAction="#handleSaveEvent" 
+                                   styleClass="primary-button" />
+                            <Button fx:id="cancelEventButton" text="Cancel" onAction="#handleCancelEvent" 
+                                   styleClass="secondary-button" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="eventFormStatusLabel" styleClass="status-label" />
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>

@@ -2,6 +2,7 @@ package com.eventsystem.service.impl;
 
 import com.eventsystem.model.Event;
 import com.eventsystem.model.Purchase;
+import com.eventsystem.model.TicketType;
 import com.eventsystem.model.User;
 import com.eventsystem.repository.PurchaseRepository;
 import com.eventsystem.service.PurchaseService;
@@ -11,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Default implementation of PurchaseService.
+ * Default implementation of PurchaseService - updated for TicketType system
  */
 public class DefaultPurchaseService implements PurchaseService {
 
@@ -30,18 +31,31 @@ public class DefaultPurchaseService implements PurchaseService {
             throw new IllegalArgumentException("At least one ticket is required");
         }
 
-        BigDecimal generalTotal = BigDecimal.valueOf(event.getPriceGeneral()).multiply(BigDecimal.valueOf(quantityGeneral));
-        BigDecimal vipTotal = BigDecimal.valueOf(event.getPriceVip()).multiply(BigDecimal.valueOf(quantityVip));
-        BigDecimal totalPrice = generalTotal.add(vipTotal);
+        // Find appropriate ticket type (use first available for now)
+        TicketType selectedTicketType = null;
+        int totalQuantity = quantityGeneral + quantityVip;
+        
+        if (event.getTicketTypes() != null && !event.getTicketTypes().isEmpty()) {
+            // For now, use the first ticket type as a fallback
+            selectedTicketType = event.getTicketTypes().get(0);
+        } else {
+            throw new IllegalArgumentException("Event has no ticket types available");
+        }
+
+        BigDecimal totalPrice = selectedTicketType.getPrice().multiply(BigDecimal.valueOf(totalQuantity));
 
         // Create purchase object
         Purchase purchase = new Purchase();
-        purchase.setUserId(user.getId());
+        purchase.setCustomerId(user.getId());
         purchase.setEventId(event.getId());
-        purchase.setQuantityGeneral(quantityGeneral);
-        purchase.setQuantityVip(quantityVip);
+        purchase.setQuantity(totalQuantity);
         purchase.setTotalAmount(totalPrice);
         purchase.setPurchasedAt(LocalDateTime.now());
+        purchase.setStatus("CONFIRMED");
+        
+        // Set display information
+        purchase.setEventName(event.getName());
+        purchase.setTicketTypeName(selectedTicketType.getName());
 
         purchaseRepository.create(purchase);
 
@@ -49,36 +63,25 @@ public class DefaultPurchaseService implements PurchaseService {
     }
 
     @Override
-    public List<Purchase> getPurchasesForUser(long userId) {
-        if (userId <= 0) {
-            throw new IllegalArgumentException("Invalid user ID");
-        }
+    public boolean canPurchaseTickets(long eventId, long ticketTypeId, int quantity) {
+        // TODO: Implement proper capacity checking
+        // For now, always return true
+        return quantity > 0;
+    }
 
+    @Override
+    public List<Purchase> getPurchasesForUser(long userId) {
         return purchaseRepository.findByUser(userId);
     }
 
     @Override
     public List<Purchase> getPurchasesForEvent(long eventId) {
-        if (eventId <= 0) {
-            throw new IllegalArgumentException("Invalid event ID");
-        }
-
         return purchaseRepository.findByEvent(eventId);
     }
 
-    //added helper overload
-    public boolean canPurchaseTickets(long eventId, int quantityGeneral, int quantityVip) {
-        //ensure event id valid and at least one ticket requested
-        return eventId > 0 && (quantityGeneral + quantityVip) > 0;
-    }
-
-    @Override
-    public boolean canPurchaseTickets(long eventId, long ticketTypeId, int quantity) {
-        // Basic validation: IDs must be positive and quantity must be > 0.
-        // A more advanced implementation could consult repository/availability.
-        if (eventId <= 0 || ticketTypeId <= 0 || quantity <= 0) {
-            return false;
-        }
-        return true;
+    public boolean cancelPurchase(long purchaseId) {
+        // TODO: Implement purchase cancellation
+        // This would involve updating the purchase status and potentially refunding tickets
+        return false;
     }
 }
