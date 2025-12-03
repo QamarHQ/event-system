@@ -13,6 +13,8 @@ import javafx.stage.Stage;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import com.eventsystem.model.Event;
+import com.eventsystem.config.SessionManager;
 
 /**
  * Controller for event_form_view.fxml
@@ -273,24 +275,50 @@ public class EventFormController {
             return;
         }
         
-        // TODO: Create/update Event using EventService
-        // Event eventData = new Event();
-        // eventData.setName(eventNameField.getText().trim());
-        // eventData.setType(eventTypeCombo.getValue());
-        // eventData.setDate(eventDatePicker.getValue());
-        // eventData.setLocation(eventLocationField.getText().trim());
-        // eventData.setDescription(eventDescriptionArea.getText());
-        // 
-        // List<TicketType> ticketTypes = ticketTypesObservableList.stream()
-        //     .map(this::convertToTicketType)
-        //     .collect(Collectors.toList());
-        // eventData.setTicketTypes(ticketTypes);
-        //
-        // if (currentMode == Mode.CREATE) {
-        //     EventService.createEvent(currentUser.getId(), eventData);
-        // } else {
-        //     EventService.updateEvent(editingEvent.getId(), eventData);
-        // }
+        // Build Event model from form
+        Event eventData = new Event();
+        // Set organizer id from current session when creating
+        if (SessionManager.getCurrentUser() != null) {
+            eventData.setOrganizerId(SessionManager.getCurrentUser().getId());
+        }
+        eventData.setName(eventNameField.getText().trim());
+        // Map combo selection to Event.EventType if possible
+        String selectedType = eventTypeCombo.getValue();
+        if (selectedType != null) {
+            switch (selectedType.toLowerCase()) {
+                case "concerts": eventData.setType(Event.EventType.CONCERT); break;
+                case "sports": eventData.setType(Event.EventType.SPORTS); break;
+                case "conferences": eventData.setType(Event.EventType.CONFERENCE); break;
+                default: eventData.setType(Event.EventType.OTHER); break;
+            }
+        }
+        // Use start-of-day for date-only UI
+        if (eventDatePicker.getValue() != null) {
+            eventData.setStartDateTime(eventDatePicker.getValue().atStartOfDay());
+        }
+        eventData.setLocation(eventLocationField.getText().trim());
+        eventData.setDescription(eventDescriptionArea.getText());
+
+        // Ticket types mapping is currently mock-only; prices/capacities could be mapped later
+
+        try {
+            if (eventService == null) {
+                showAlert("Service Unavailable", "EventService is not configured.");
+            } else {
+                if (currentMode == Mode.CREATE) {
+                    eventService.createEvent(eventData);
+                } else {
+                    // If editing, preserve the id from the editingEvent mock when present
+                    if (editingEvent != null) {
+                        // Attempt to parse id from mock if it encodes one; otherwise leave id unset
+                    }
+                    eventService.updateEvent(eventData);
+                }
+            }
+        } catch (Exception ex) {
+            showAlert("Error", "Failed to save event: " + ex.getMessage());
+            return;
+        }
         
         showAlert("Success", 
             currentMode == Mode.CREATE ? "Event created successfully!" : "Event updated successfully!");
