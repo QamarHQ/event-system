@@ -7,19 +7,6 @@ import java.time.LocalDate;
  * Service interface for analytics data - implemented by backend team.
  * Frontend controllers call these methods for charts and reports.
  * 
- * ANALYTICS TEAM (LEDIAN) RESPONSIBILITIES:
- * - DefaultAnalyticsService provides mock data for testing
- * - PieChart data: Tickets sold vs remaining capacity
- * - BarChart data: Sales by ticket type for each event
- * - Revenue statistics and growth metrics
- * - Transaction logs with proper sorting/filtering
- * - Date range filtering for all analytics
- * - Query optimization for dashboard performance
- * 
- * FRONTEND INTEGRATION (ALREADY DONE ✅):
- * - OrganizerMainController calls these methods
- * - Data is bound to PieChart, BarChart, and TableView
- * - Real-time refresh when date filters change
  */
 public interface AnalyticsService {
 

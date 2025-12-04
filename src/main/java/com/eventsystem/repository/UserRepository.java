@@ -7,16 +7,6 @@ import java.util.Optional;
 
 /**
  * Repository interface for User persistence - implemented by database team.
- * 
- * IMPLEMENTATION STATUS:
- * - ✅ Created JdbcUserRepository with JDBC implementation
- * - ✅ Users table schema with all required fields
- * - ✅ BCrypt password hashing in DefaultAuthService
- * - ✅ Unique constraints on email in database
- * - ✅ Indexes created for email and username
- * - ✅ PreparedStatements for SQL injection protection
- * - ✅ DatabaseConfig handles connections and transactions
- * - ✅ Exception handling in repository implementation
  */
 public interface UserRepository {
 

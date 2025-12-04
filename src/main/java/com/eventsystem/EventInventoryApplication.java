@@ -9,28 +9,6 @@ import javafx.stage.Stage;
 
 /**
  * Main JavaFX Application Entry Point
- * 
- * TEAM RESPONSIBILITIES:
- * 
- * 1. Frontend (CURRENT - Joud): ✅
- *    - JavaFX application setup and scene management
- *    - FXML loading and controller initialization  
- *    - Navigation between scenes
- *    
- * 2. Backend Team: ✅
- *    - ✅ Dependency injection implemented (ServiceRegistry)
- *    - ✅ Service implementations initialized on startup
- *    - ✅ Application-wide error handling
- *    - ✅ Configuration loading (AppConfig with database connection, API keys)
- *    
- * 3. Database Team: ✅
- *    - ✅ Database connection initialization (DatabaseConfig)
- *    - ✅ Schema migration/setup on first run (DatabaseInitializer)
- *    - ✅ SQLite JDBC implementation with PreparedStatements
- *    
- * 4. Analytics Team (Ledian):
- *    - ✅ Analytics service implemented (DefaultAnalyticsService)
- *    - Note: Chart data refresh can be done on-demand via controller refresh buttons
  */
 public class EventInventoryApplication extends Application {
 

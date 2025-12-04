@@ -7,15 +7,6 @@ import java.util.List;
 
 /**
  * Service interface for event operations - implemented by backend team.
- * Frontend controllers call these methods.
- * 
- * IMPLEMENTATION STATUS:
- * - ✅ Created DefaultEventService class
- * - ✅ All CRUD operations implemented (create, update, delete)
- * - ✅ Integrated with JdbcEventRepository for database operations
- * - ✅ Search functionality with date filters implemented
- * - ✅ Organizer-specific event retrieval (findByOrganizer)
- * - Advanced features pending: Business validation, authorization checks
  */
 public interface EventService {
 
