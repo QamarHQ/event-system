@@ -1,6 +1,6 @@
 # Event Management System
 
-My final project for the programming class. It's a JavaFX app for managing events where organizers can create events and customers can browse and buy tickets.
+The final project for the programming class. It's a JavaFX app for managing events where organizers can create events and customers can browse and buy tickets.
 
 ## Setup & Run
 
